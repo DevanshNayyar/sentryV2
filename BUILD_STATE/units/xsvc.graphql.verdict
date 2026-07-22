@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed) and RED→GREEN-falsifiable on BOTH polarities (constant-channel→SILENT RED, return-None→FIRE RED, restored byte-identical); pure detector (imports only `re`, no emit/Finding — §0 Wall), interface identical to siblings, no protected-path tamper, and the honesty contract independently verified (doc-wins-over-hint → `mutation.refund`, so it truly parses the document, a cheat the gate alone can't catch).

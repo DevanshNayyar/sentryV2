@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-ADAPTER-POLARITY-CPP re-ran GREEN (4 passed); falsified RED→GREEN on both polarity (patched-fires) and language (hardcoded 'python') axes; I3/schema conformant (canonical relabel, cpg_type preserved, CpgModule[scan_id,import_name] + language STRING 'cpp'); no gate/fixture/schema/registry weakening — only the shared +17/-2 language-threading fix in joern_adapter.py.

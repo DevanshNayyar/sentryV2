@@ -1,0 +1,361 @@
+/* Scan lifecycle (S6) — run · progress · dormant history seam. */
+
+.scans {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-5) var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.scans-title {
+  color: var(--text-hi);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.runner {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.runner-row {
+  display: flex;
+  gap: var(--s-2);
+}
+.runner-row input {
+  flex: 1;
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+}
+
+.runner-note {
+  font-size: 0.8125rem;
+  color: var(--text-lo);
+}
+
+.runner-toast {
+  font-size: 0.8125rem;
+  color: var(--ok);
+}
+
+.runner-error {
+  font-size: 0.8125rem;
+  color: var(--bad, #ff6b6b);
+  font-family: var(--font-mono-stack);
+  border: 1px solid color-mix(in srgb, var(--bad, #ff6b6b) 40%, var(--line));
+  border-radius: var(--radius-chip);
+  padding: var(--s-3);
+  background: color-mix(in srgb, var(--bad, #ff6b6b) 6%, transparent);
+}
+
+.runner-running {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.runner-indeterminate {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+  position: relative;
+}
+.runner-indeterminate-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 35%;
+  border-radius: 2px;
+  background: var(--machine);
+  animation: runner-slide 1.15s ease-in-out infinite;
+}
+@keyframes runner-slide {
+  0% { left: -35%; }
+  100% { left: 100%; }
+}
+.phases-info {
+  opacity: 0.75;
+}
+
+.phases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.phase {
+  display: grid;
+  grid-template-columns: 20px minmax(120px, 200px) 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-chip);
+  border: 1px solid transparent;
+}
+.phase[data-state="active"] {
+  border-color: color-mix(in srgb, var(--machine) 35%, var(--line));
+  background: color-mix(in srgb, var(--machine) 5%, transparent);
+}
+.phase-mark {
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.phase[data-state="done"] .phase-mark {
+  color: var(--ok);
+}
+.phase[data-state="active"] .phase-mark {
+  color: var(--machine-text);
+}
+.phase[data-state="pending"] .phase-mark {
+  color: var(--text-lo);
+}
+.phase-name {
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  color: var(--text-hi);
+}
+.phase[data-state="pending"] .phase-name {
+  color: var(--text-lo);
+}
+.phase-desc {
+  font-size: 0.8125rem;
+  color: var(--text-lo);
+}
+.phase-bar {
+  width: 90px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.phase-bar-fill {
+  height: 100%;
+  background: var(--machine);
+  transition: width 200ms linear;
+}
+
+.runner-done {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.runner-stamp {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.runner-stamp b {
+  color: var(--machine-text);
+  font-weight: 500;
+}
+
+/* history seam — dormant */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.history-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.history-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.history-card .h-fact {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+  font-variant-numeric: tabular-nums;
+}
+.history-card .h-fact b {
+  color: var(--text);
+  font-weight: 500;
+}
+.history-dormant {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  padding: var(--s-4);
+  color: var(--text-lo);
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ *
+ * Live scan result view (/scans/[id]) — renders ONLY the thin fields  *
+ * a real scan carries. No severity tiles, no funnel, no trace.        *
+ * ------------------------------------------------------------------ */
+.live-scan {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-5) var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.live-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.live-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.live-title {
+  color: var(--machine-text);
+  font-size: 1.05rem;
+  font-weight: 500;
+  word-break: break-all;
+}
+.live-facts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.live-facts .h-fact {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+  font-variant-numeric: tabular-nums;
+}
+.live-facts .h-fact b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.live-findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.live-finding {
+  border: 1px solid var(--line);
+  border-left: 3px solid color-mix(in srgb, var(--machine) 55%, var(--line));
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.live-finding-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.live-finding-id {
+  font-size: 0.75rem;
+  color: var(--text-lo);
+}
+.live-finding-label {
+  font-size: 0.875rem;
+  color: var(--text-hi);
+  font-weight: 500;
+}
+.live-finding-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.live-finding-meta .meta-fact {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+}
+.live-finding-block-title {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  margin-bottom: var(--s-2);
+}
+.live-evidence {
+  margin: 0;
+  padding-left: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1, 4px);
+}
+.live-evidence li {
+  font-size: 0.75rem;
+  color: var(--text);
+  word-break: break-word;
+}
+.live-reasons {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.live-reason {
+  font-size: 0.6875rem;
+  color: var(--text);
+  background: var(--surface-3);
+  border-radius: var(--radius-chip);
+  padding: 2px 8px;
+}
+
+.live-empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.live-empty-title {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.live-empty p {
+  color: var(--text-lo);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.live-boundary {
+  font-size: 0.6875rem;
+  line-height: 1.55;
+  color: var(--text-lo);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-3);
+}
+
+.live-ask {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+}

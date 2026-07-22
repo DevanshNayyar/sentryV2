@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed); falsified RED→GREEN both directions (drop is_safe → safe FIRES; remove entry → vuln SILENT); only dispatch/catalog_data/ touched (one import + merge key), schema/tests/fixtures/gate unchanged, reuses genuine _message_digest_is_safe — no weakening, the Wall holds.

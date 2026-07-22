@@ -1,0 +1,172 @@
+# BUILD_STATE/BACKLOG.yaml — the FULL-SURFACE work matrix for the universal
+# collector build (Doc 21), orchestrated by the harness (Doc 22).
+#
+# SINGLE WRITER: the Lead Manager owns every status transition. Builders / Reviewers
+# / Debuggers report via EVENTS.log + units/<id>.md; they do NOT edit status here.
+#
+# status: todo | building | review | debug | green | approved | blocked
+#
+# DEFINITION OF DONE (every unit, no exceptions): the unit's BOTH-POLARITY gate is
+# GREEN with pasted output (a known-bad FIRE + a known-safe SILENT fixture,
+# CLAUDE.md §1.4), an independent REVIEWER (not the builder) has falsified it
+# RED->GREEN, and the human has approved. Breadth never precedes the narrow proof.
+#
+# BROAD-FIRST: the whole surface is enumerated here from day one. The `spine` track
+# is the TEMPLATE — proven first (in parallel with fleet scaffolding) so the fleet
+# replicates a known-good pattern across all languages/frameworks/protocols at once,
+# not the same bug N times. Gates marked (new) are CREATED by their unit and then
+# registered in gate_registry.yaml by a human-reviewed step (Doc 12).
+
+meta:
+  spec_sources:
+    - docs/contracts/21_UNIVERSAL_COLLECTOR_DISPATCH.md
+    - docs/process/22_BUILD_ORCHESTRATION_HARNESS.md
+    - schema/schema.json
+    - gate_registry.yaml
+    - CLAUDE.md
+  definition_of_done: "both-polarity gate GREEN (pasted) + independent reviewer sign-off (RED->GREEN falsified) + human approval"
+  substrate_written_by: "Lead Manager (status) / builders (unit files) / all (EVENTS.log append-only)"
+
+tracks:
+
+  # ---------------------------------------------------------------------------
+  # SPINE — the template slice. Proven FIRST end-to-end (Python+Go, 2 services).
+  # Everything else depends, directly or transitively, on these landing green.
+  # ---------------------------------------------------------------------------
+  spine:
+    - {id: spine.schema-seams,      desc: "Apply Doc 21 §8 seams to schema.json (Service/Endpoint/Image/Observation + 5 edges + service_id) + constraints; bump schema_version draft.5", depends_on: [],                    gate: G-SCHEMA-WELLFORMED,        status: todo, may_edit: ["schema/", "infra/"]}
+    - {id: spine.invariant-gates,   desc: "Add gates for INV-PART-SERVICE / INV-XSERVICE-PROV / INV-XSERVICE-CAP / INV-OBS-NOPROVEN to gate_registry.yaml + tests", depends_on: [spine.schema-seams], gate: G-INVARIANT-COVERAGE,       status: todo, may_edit: ["gate_registry.yaml", "tests/", "schema/"]}
+    - {id: spine.service-id,        desc: "framework.py service_id stamping helper + store MERGE templates for the new nodes/edges", depends_on: [spine.schema-seams],   gate: G-GRAPH-PARTITION,          status: todo}
+    - {id: spine.joern-adapter,     desc: "Joern-backed CPG adapter core: drive Joern, export CPG, normalize node types -> canonical 7-label schema (replaces the ast adapter)", depends_on: [spine.schema-seams], gate: G-ADAPTER-POLARITY, status: todo}
+    - {id: spine.correlate,         desc: "containment (SERVICE_IN_IMAGE/FILE_IN_SERVICE) + channel-id matcher (CALLS_ENDPOINT) + ROUTES_TO core", depends_on: [spine.joern-adapter], gate: "G-GRAPH-XSERVICE-REACH (new)", status: todo}
+    - {id: spine.verdict-xservice,  desc: "cross-service reachability verdict query + weakest-edge cap across CALLS_ENDPOINT (INV-XSERVICE-CAP)", depends_on: [spine.correlate],  gate: "G-GRAPH-XSERVICE-REACH (new)", status: todo}
+    - {id: spine.template-fixture,  desc: "Python+Go 2-service both-polarity fixture (reachable-across-services FIRE / patched|unlinked SILENT) — THE proving slice", depends_on: [spine.verdict-xservice], gate: "G-GRAPH-XSERVICE-REACH (new)", status: todo}
+
+  # ---------------------------------------------------------------------------
+  # LANGUAGE ADAPTERS — one unit per language. Breadth is INHERITED from Joern's
+  # polyglot frontends (+ Semgrep/CodeQL where Joern is thin); each unit is a thin
+  # normalizer map + a per-language sink catalog, all against the frozen schema.
+  # ---------------------------------------------------------------------------
+  lang_adapters:
+    - {id: lang.python,        desc: "Joern Python -> canonical (already proven by spine.joern-adapter over pyyaml_gold)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY, status: todo}
+    - {id: lang.go,            desc: "Joern Go -> canonical + language-aware module tagging (generalize joern_adapter off hardcoded python); gate runs the adapter over captured gosrc2cpg gold", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-GO, status: todo}
+    - {id: lang.java,          desc: "Joern Java -> canonical + language-aware module tagging; gate runs the adapter over captured javasrc2cpg gold (Runtime.exec vs gc)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-JAVA, status: todo}
+    - {id: lang.javascript,    desc: "Joern JS -> canonical + language-aware module tagging; gate runs the adapter over captured jssrc2cpg gold (child_process.exec vs execFile)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-JAVASCRIPT, status: todo}
+    - {id: lang.typescript,    desc: "Joern TS -> canonical + language-aware module tagging; gate runs adapter over captured jssrc2cpg gold (child_process.exec vs execFile)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-TYPESCRIPT, status: todo}
+    - {id: lang.c,             desc: "Joern C -> canonical + language-aware tagging; gate over captured c2cpg gold (system vs puts)",       depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-C, status: todo}
+    - {id: lang.cpp,           desc: "Joern C++ -> canonical + language-aware tagging; gate over captured c2cpg gold (std::system)",       depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-CPP, status: todo}
+    - {id: lang.kotlin,        desc: "Joern Kotlin -> canonical + language-aware tagging; gate over captured kotlin2cpg gold (Runtime.exec vs gc)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-KOTLIN, status: todo}
+    - {id: lang.csharp,        desc: "Joern C# -> canonical + language-aware tagging; gate over captured csharpsrc2cpg gold (Process.Start vs Debug.WriteLine)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-CSHARP, status: todo}
+    - {id: lang.ruby,          desc: "Joern Ruby -> canonical + language-aware tagging; gate over captured rubysrc2cpg gold (Kernel#system vs puts)", depends_on: [spine.joern-adapter], gate: G-ADAPTER-POLARITY-RUBY, status: todo}
+    # STILL HELD: experimental/broken Joern frontend on this host (surfaced honestly, not faked).
+    - {id: lang.php,           desc: "HELD: php2cpg crashes on this host (JVM frontend rc=1). Needs php2cpg fix/mem bump before a real capture + G-ADAPTER-POLARITY-PHP", depends_on: [spine.joern-adapter], gate: "G-ADAPTER-POLARITY-PHP (new)", status: blocked}
+    - {id: lang.rust,          desc: "HELD: rust2cpg (experimental) emitted no canonical METHOD/CALL nodes for the gold sample. Needs frontend work before G-ADAPTER-POLARITY-RUST", depends_on: [spine.joern-adapter], gate: "G-ADAPTER-POLARITY-RUST (new)", status: blocked}
+
+  # ---------------------------------------------------------------------------
+  # ROUTE / ENTRY-POINT DETECTORS — per framework -> EntryPoint / Endpoint.
+  # The open-ended, per-framework long tail; each lands with its own fixture.
+  # ---------------------------------------------------------------------------
+  route_detectors:
+    - {id: route.django,     desc: "collectors/route_django.py::detect_routes: django.urls path()/re_path() -> Endpoint",      depends_on: [spine.correlate], gate: G-ROUTE-DJANGO, status: todo}
+    - {id: route.flask,      desc: "collectors/route_flask.py::detect_routes: Flask @app.route -> Endpoint (route+method)",     depends_on: [spine.correlate], gate: G-ROUTE-FLASK, status: todo}
+    - {id: route.fastapi,    desc: "collectors/route_fastapi.py::detect_routes: FastAPI @app.post/get -> Endpoint",             depends_on: [spine.correlate], gate: G-ROUTE-FASTAPI, status: todo}
+    - {id: route.spring,     desc: "collectors/route_spring.py::detect_routes: Spring @PostMapping/@GetMapping -> Endpoint",     depends_on: [spine.correlate], gate: G-ROUTE-SPRING, status: todo}
+    - {id: route.express,    desc: "collectors/route_express.py::detect_routes: Express app.<verb> -> Endpoint",                depends_on: [spine.correlate], gate: G-ROUTE-EXPRESS, status: todo}
+    - {id: route.rails,      desc: "collectors/route_rails.py::detect_routes: Rails routes.rb verbs -> Endpoint",               depends_on: [spine.correlate], gate: G-ROUTE-RAILS, status: todo}
+    - {id: route.gin,        desc: "collectors/route_gin.py::detect_routes: gin RouterGroup.<VERB> -> Endpoint",                depends_on: [spine.correlate], gate: G-ROUTE-GIN, status: todo}
+    - {id: route.aspnet,     desc: "collectors/route_aspnet.py::detect_routes: ASP.NET [HttpPost]/[Route] -> Endpoint",         depends_on: [spine.correlate], gate: G-ROUTE-ASPNET, status: todo}
+    - {id: route.laravel,    desc: "collectors/route_laravel.py::detect_routes: Laravel Route::<verb> -> Endpoint",             depends_on: [spine.correlate], gate: G-ROUTE-LARAVEL, status: todo}
+
+  # ---------------------------------------------------------------------------
+  # CROSS-SERVICE — per protocol -> CALLS_ENDPOINT via channel-id (MScan/Neo).
+  # ---------------------------------------------------------------------------
+  cross_service:
+    - {id: xsvc.http,      desc: "collectors/xsvc_http.py: recover HTTP channel_id (method+route) from client call + endpoint", depends_on: [spine.correlate], gate: G-XSVC-HTTP, status: todo}
+    - {id: xsvc.grpc,      desc: "collectors/xsvc_grpc.py: recover gRPC channel_id (package.Service/Method) from stub call + endpoint", depends_on: [spine.correlate], gate: G-XSVC-GRPC, status: todo}
+    - {id: xsvc.kafka,     desc: "collectors/xsvc_kafka.py: recover Kafka channel_id (topic) from producer send + consumer", depends_on: [spine.correlate], gate: G-XSVC-KAFKA, status: todo}
+    - {id: xsvc.graphql,   desc: "collectors/xsvc_graphql.py: recover GraphQL channel_id (operation/field) from client + resolver", depends_on: [spine.correlate], gate: G-XSVC-GRAPHQL, status: todo}
+    - {id: xsvc.websocket, desc: "collectors/xsvc_websocket.py: recover WebSocket channel_id (path) from connect + handler", depends_on: [spine.correlate], gate: G-XSVC-WEBSOCKET, status: todo}
+    - {id: xsvc.rabbitmq,  desc: "collectors/xsvc_rabbitmq.py: recover RabbitMQ channel_id (queue/routing key) from publish + consumer", depends_on: [spine.correlate], gate: G-XSVC-RABBITMQ, status: todo}
+
+  # ---------------------------------------------------------------------------
+  # DEPS / CONTAINER / IAC — deterministic substrate, all ecosystems. Wrap-and-
+  # normalize; the highest coverage-per-effort axis.
+  # ---------------------------------------------------------------------------
+  deps_container_iac:
+    # Gate over REAL captured tool output (fixtures/<tool>_gold/); vuln target FIRES / safe SILENT.
+    - {id: dep.syft-sbom,   desc: "collectors/syft_sbom.py::collect: Syft CycloneDX -> Dependency (purl)",             depends_on: [spine.schema-seams], gate: G-DEP-SYFT,     status: todo}
+    - {id: dep.osv-scanner, desc: "collectors/osv_scan.py::collect: osv-scanner json -> vuln reference facts",          depends_on: [spine.schema-seams], gate: G-DEP-OSV,      status: todo}
+    - {id: dep.trivy,       desc: "collectors/trivy_scan.py::collect: trivy misconfig json -> ConfigItem facts",         depends_on: [spine.schema-seams], gate: G-DEP-TRIVY,    status: todo}
+    - {id: dep.grype,       desc: "collectors/grype_scan.py::collect: grype json -> vuln facts",                         depends_on: [spine.schema-seams], gate: G-DEP-GRYPE,    status: todo}
+    - {id: dep.checkov,     desc: "collectors/checkov_scan.py::collect: checkov failed_checks -> ConfigItem facts",       depends_on: [spine.schema-seams], gate: G-DEP-CHECKOV,  status: todo}
+
+  # ---------------------------------------------------------------------------
+  # BREADTH NET — Semgrep/Opengrep long tail for languages without a deep frontend.
+  # Shallow but wide; emits lower-confidence (inferred) facts / Observations.
+  # ---------------------------------------------------------------------------
+  breadth_net:
+    - {id: net.opengrep-core, desc: "collectors/opengrep_core.py::collect: opengrep/semgrep json -> inferred Observation (INV-OBS-NOPROVEN)", depends_on: [spine.schema-seams], gate: G-NET-OPENGREP, status: todo}
+    - {id: net.rulepacks,     desc: "collectors/opengrep_rulepacks.py::rules_for(language): per-language rule packs behind the same emit path", depends_on: [net.opengrep-core],  gate: G-NET-RULEPACKS, status: todo}
+
+  # ---------------------------------------------------------------------------
+  # VERDICT SHAPES — one deterministic (human-authored) Cypher query per finding
+  # class. These are the DECIDER (below the Wall is collection; this is control).
+  # Authored/reviewed by humans; agents may DRAFT, a gate + human ratifies.
+  # ---------------------------------------------------------------------------
+  verdict_shapes:
+    - {id: verdict.reachable-vuln-dep,    desc: "EXISTS (P5) — reachable_vulnerable_dependency",           depends_on: [],                     gate: G-GRAPH-REACH,               status: approved}
+    - {id: verdict.xservice-reachable,    desc: "cross-service reachable vulnerable dependency (already built as verdict/xservice_reachable_vulnerable_dependency.py by spine.verdict-xservice)", depends_on: [spine.verdict-xservice], gate: G-GRAPH-XSERVICE-REACH, status: todo}
+    - {id: verdict.secret-reachable,      desc: "verdict/secret_reachable.py::decide — leaked secret reachable from an exposed entry point", depends_on: [spine.correlate],      gate: G-VERDICT-SECRET,    status: todo}
+    - {id: verdict.dangerous-config,      desc: "verdict/dangerous_config.py::decide — dangerous config (by verdict policy) on a reachable surface", depends_on: [spine.correlate],      gate: G-VERDICT-CONFIG,    status: todo}
+
+  # ---------------------------------------------------------------------------
+  # CONTROL PLANE — the scan front door (Doc 23). New front-of-house (dispatch/ +
+  # `sentry` CLI) over the built data plane + adopted verdict registry. Approach A:
+  # SPINE (1-8) strictly sequential = the template; BREADTH (9-12) parallel after
+  # scan-e2e; ACCEPTANCE (13) last = live owner-repo ingestion + robustness loop.
+  # CADENCE (Doc 23 s6.1, LOCKED): fleet builds the WHOLE track to green in one
+  # autonomous run, STOPS at cp.acceptance, human batch-approves. NEVER self-approve.
+  # Gates authored + registered as the lead act this session (RED until built).
+  # Blueprint: docs/superpowers/plans/2026-07-04-control-plane.md
+  # ---------------------------------------------------------------------------
+  control_plane:
+    - {id: cp.scan-frontdoor,       desc: "sentry CLI + driver.resolve_target: repo|git-url@commit -> ScanContext{scan_id,commit_sha,root} (deterministic scan_id)",           depends_on: [],                       gate: G-CP-FRONTDOOR,        status: todo, may_edit: ["dispatch/", "cli.py", "sentry"]}
+    - {id: cp.inventory-min,        desc: "dispatch/inventory.py L0 (narrow): drive tokei+Syft -> Inventory{languages,dependencies} facts; empty dir -> no phantoms",             depends_on: [cp.scan-frontdoor],      gate: G-CP-INVENTORY-MIN,    status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.dispatch-min,         desc: "dispatch/router.py L1 (the LLM seat, narrow): route(Inventory)->DispatchPlan; python+deps -> joern_adapter+dep task; no-python -> no joern", depends_on: [cp.inventory-min],       gate: G-CP-DISPATCH-MIN,     status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.correlate-min,        desc: "driver.collect_and_correlate: run plan -> emit facts under one scan_id + Dependency-[:EXPORTS_MODULE]->CpgModule bridge (both CpgMethod AND Dependency)", depends_on: [cp.dispatch-min], gate: G-CP-CORRELATE-MIN, status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.verdict-registry-adopt, desc: "Seam B: extend adopted verdict/registry.py to register ALL verdicts, each exposing COMPOSITE_READ_STRICT/_PROVISIONAL; malformed entry -> loud reject", depends_on: [cp.correlate-min], gate: G-CP-VERDICT-REGISTRY, status: todo, may_edit: ["verdict/"]}
+    - {id: cp.sink-catalog,         desc: "dispatch/sink_catalog.py arg-safety predicate + verdict/reachable_dangerous_sink.py (registers into hub); Loader=FullLoader FIRE / SafeLoader SILENT", depends_on: [cp.verdict-registry-adopt], gate: G-CP-SINK-CATALOG, status: todo, may_edit: ["dispatch/", "verdict/"]}
+    - {id: cp.verdict-driver,       desc: "Seam A: driver.run_verdicts(scan_id,graph) iterates registry over the scan graph; EXISTING verdicts FIRE when scan-driven (not hand-fed)",       depends_on: [cp.sink-catalog],        gate: G-CP-VERDICT-DRIVER,   status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.scan-e2e,             desc: "driver.scan wiring behind `sentry scan`. NORTH STAR: docling v2.48.3 FIRES / v2.48.4 SILENT end-to-end, NO per-repo hand-code",             depends_on: [cp.verdict-driver],      gate: G-CP-SCAN-E2E,         status: todo, may_edit: ["dispatch/", "cli.py"]}
+    - {id: cp.inventory-full,       desc: "L0 generalize: services (compose/k8s/roots) + multi-lang + IaC on fixtures/diverse_polyrepo -> exact inventory, no phantoms",             depends_on: [cp.scan-e2e],            gate: G-CP-INVENTORY-FULL,   status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.dispatch-full,        desc: "L1 generalize: multi-service fan-out, right frontend per service by presence+role; absent substrate -> no task",                        depends_on: [cp.scan-e2e],            gate: G-CP-DISPATCH-FULL,    status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.degrade-graceful,     desc: "frontend-less service -> labeled Observation/indeterminate (never dropped, never crash, no phantom CpgMethod)",                          depends_on: [cp.scan-e2e],            gate: G-CP-DEGRADE,          status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.invariants-anyrepo,   desc: "any-repo invariant suite (run-time repo arg): every node/edge schema-conformant+scan_id-partitioned+provenance-labeled; terminates; nothing silently dropped", depends_on: [cp.scan-e2e], gate: G-CP-INVARIANTS, status: todo, may_edit: ["dispatch/"]}
+    - {id: cp.acceptance,           desc: "TERMINAL: all gates green + live `sentry scan <owner-repo>` extracts >=1 finding; robustness loop (harness/gap_fix_loop.py FIXER<->MANAGER) closes failures with GENERALIZING fixes + both-polarity gates + docs/robustness/ postmortems; STOP for human approve (never self-approve)", depends_on: [cp.scan-frontdoor, cp.inventory-min, cp.dispatch-min, cp.correlate-min, cp.verdict-registry-adopt, cp.sink-catalog, cp.verdict-driver, cp.scan-e2e, cp.inventory-full, cp.dispatch-full, cp.degrade-graceful, cp.invariants-anyrepo], gate: G-CP-ACCEPTANCE, status: todo, may_edit: ["docs/robustness/"]}
+
+  # ---------------------------------------------------------------------------
+  # CATALOG BREADTH — detection knowledge (sink/taint FQNs) for the wired language
+  # adapters beyond Python/Java. Plan: docs/superpowers/plans/2026-07-06-catalog-breadth.md.
+  # Each unit adds DATA under dispatch/catalog_data/ ONLY; engine/verdicts unchanged
+  # (blueprint §1.2). Gate = captured-CPG both-polarity, cloned from G-TAINT-BREADTH-E2E.
+  # A unit whose gate is "(new)" is UNARMED — its RED gate + fixtures are not yet authored
+  # (a human §2 act); the fleet parks it needs-human until armed. Do NOT run the fleet
+  # expecting these to build until the gate loses its "(new)" tag.
+  # ---------------------------------------------------------------------------
+  catalog_breadth:
+    - {id: catalog.data-split,       desc: "Phase 0 FOUNDATION (human-built): split catalog DATA into dispatch/catalog_data/ per-language files; engine unchanged", depends_on: [], gate: G-CATALOG-DATA-SPLIT, status: green, may_edit: ["dispatch/catalog_data/", "dispatch/sink_catalog.py", "dispatch/taint_catalog.py"]}
+    - {id: catalog.python.cmdi,      desc: "Phase 1 NARROW PROOF: dispatch/catalog_data/python_taint.py os.system/subprocess command-injection; gate over captured pysrc2cpg gold (tainted request arg FIRES vs constant SILENT)", depends_on: [lang.python], gate: G-CATALOG-PY-CMDI, status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.python.taint,     desc: "Phase 2: python_taint.py breadth — sqli(sqlite3.Cursor.execute)/path(open)/redirect(flask.redirect)/xss(raw Response); one gate, N classes", depends_on: [catalog.python.cmdi], gate: "G-CATALOG-PY-TAINT (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.python.sink,      desc: "Phase 2: python_sinks.py — weak-crypto(hashlib.md5)/insecure-deser(pickle.load); XXE only if a clean predicate (do NOT copy Java flag vocab)", depends_on: [catalog.python.cmdi], gate: "G-CATALOG-PY-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.javascript.taint, desc: "Phase 3: javascript_taint.py — cmdi(child_process.exec)/sqli(mysql2,pg .query)/path(fs.readFile)/redirect(res.redirect)/xss(res.send); source req.query/params/body", depends_on: [lang.javascript], gate: "G-CATALOG-JS-TAINT (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.javascript.sink,  desc: "Phase 3: javascript_sinks.py — weak-crypto(crypto.createHash md5)/insecure-deser(node-serialize,eval)", depends_on: [lang.javascript], gate: "G-CATALOG-JS-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.typescript.reuse, desc: "Phase 3: typescript_taint/sinks REUSE javascript_* (same jssrc frontend + Node stdlib FQNs) + TS-only additions; CONFIRM-REUSE, do not re-author", depends_on: [lang.typescript, catalog.javascript.taint], gate: "G-CATALOG-TS-REUSE (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.go.taint,         desc: "Phase 3: go_taint.py — cmdi(os/exec.Command)/sqli(database/sql Query)/path(os.Open)/redirect(http.Redirect)/xss(ResponseWriter.Write); XXE+deser N/A for Go", depends_on: [lang.go], gate: "G-CATALOG-GO-TAINT (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.go.sink,          desc: "Phase 3: go_sinks.py — weak-crypto(crypto/md5, crypto/des)", depends_on: [lang.go], gate: "G-CATALOG-GO-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.ruby.taint,       desc: "Phase 4 SPIKE-FIRST: ruby_taint.py — cmdi(Kernel#system)/sqli(ActiveRecord,Sequel)/path(File.open)/redirect(redirect_to); verify rubysrc2cpg method_full_name resolution before trusting the fixture pattern", depends_on: [lang.ruby], gate: "G-CATALOG-RUBY-TAINT (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.ruby.sink,        desc: "Phase 4: ruby_sinks.py — weak-crypto(Digest::MD5)/insecure-deser(Marshal.load,YAML.unsafe_load)/XXE(Nokogiri NOENT/NONET — re-derive flag vocab)", depends_on: [lang.ruby], gate: "G-CATALOG-RUBY-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.csharp.taint,     desc: "Phase 4: csharp_taint.py — sqli(SqlCommand.ExecuteReader)/cmdi(Process.Start)/path(File.ReadAllText)/redirect(Response.Redirect); source Request.Query/Form", depends_on: [lang.csharp], gate: "G-CATALOG-CS-TAINT (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.csharp.sink,      desc: "Phase 4: csharp_sinks.py — weak-crypto(MD5.Create)/XXE(XmlReaderSettings.DtdProcessing)/insecure-deser(BinaryFormatter.Deserialize)", depends_on: [lang.csharp], gate: "G-CATALOG-CS-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.kotlin.reuse,     desc: "Phase 4: kotlin_taint/sinks REUSE java_* (JDK interop) + Kotlin idioms (ProcessBuilder) if spike surfaces them; CONFIRM-REUSE", depends_on: [lang.kotlin], gate: "G-CATALOG-KT-REUSE (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.c.sink,           desc: "Phase 4 SPIKE-FIRST, SINK-ONLY (no HTTP taint layer): c_sinks.py — system()/format-string/strcpy arg-predicates; no taint fixture expected", depends_on: [lang.c], gate: "G-CATALOG-C-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}
+    - {id: catalog.cpp.sink,         desc: "Phase 4 SPIKE-FIRST, SINK-ONLY: cpp_sinks.py — std::system + C-string sinks (c frontend); no taint fixture expected", depends_on: [lang.cpp], gate: "G-CATALOG-CPP-SINK (new)", status: todo, may_edit: ["dispatch/catalog_data/"]}

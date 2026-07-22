@@ -1,0 +1,141 @@
+{
+ "edges": [
+  {
+   "in": 107374182401,
+   "in_label": "METHOD",
+   "label": "CALL",
+   "out": 30064771072,
+   "out_label": "CALL"
+  },
+  {
+   "in": 30064771072,
+   "in_label": "CALL",
+   "label": "CONTAINS",
+   "out": 107374182400,
+   "out_label": "METHOD"
+  },
+  {
+   "in": 60129542144,
+   "in_label": "FILE",
+   "label": "SOURCE_FILE",
+   "out": 107374182400,
+   "out_label": "METHOD"
+  }
+ ],
+ "nodes": [
+  {
+   "id": 30064771072,
+   "label": "CALL",
+   "props": {
+    "CODE": "Process.Start(cmd)",
+    "COLUMN_NUMBER": 4,
+    "DISPATCH_TYPE": "STATIC_DISPATCH",
+    "LINE_NUMBER": 3,
+    "METHOD_FULL_NAME": "<unresolvedNamespace>.Start:<unresolvedSignature>",
+    "NAME": "Start"
+   }
+  },
+  {
+   "id": 60129542144,
+   "label": "FILE",
+   "props": {
+    "NAME": "Handler.cs"
+   }
+  },
+  {
+   "id": 60129542145,
+   "label": "FILE",
+   "props": {
+    "NAME": "<unknown>"
+   }
+  },
+  {
+   "id": 73014444032,
+   "label": "IMPORT",
+   "props": {
+    "CODE": "using System.Diagnostics;",
+    "IMPORTED_AS": "Diagnostics",
+    "IMPORTED_ENTITY": "System.Diagnostics",
+    "LINE_NUMBER": 0
+   }
+  },
+  {
+   "id": 107374182400,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "Handler.cs",
+    "FULL_NAME": "Handler.HandleRequest:System.Void(System.String)",
+    "IS_EXTERNAL": false,
+    "LINE_NUMBER": 2,
+    "NAME": "HandleRequest"
+   }
+  },
+  {
+   "id": 107374182401,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "<empty>",
+    "FULL_NAME": "<unresolvedNamespace>.Start:<unresolvedSignature>",
+    "IS_EXTERNAL": true,
+    "LINE_NUMBER": null,
+    "NAME": "Start"
+   }
+  },
+  {
+   "id": 111669149696,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "this",
+    "INDEX": 0,
+    "LINE_NUMBER": 2,
+    "NAME": "this"
+   }
+  },
+  {
+   "id": 111669149697,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "string cmd",
+    "INDEX": 1,
+    "LINE_NUMBER": 2,
+    "NAME": "cmd"
+   }
+  },
+  {
+   "id": 111669149698,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "p0",
+    "INDEX": 0,
+    "LINE_NUMBER": null,
+    "NAME": "p0"
+   }
+  },
+  {
+   "id": 111669149699,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "p1",
+    "INDEX": 1,
+    "LINE_NUMBER": null,
+    "NAME": "p1"
+   }
+  },
+  {
+   "id": 124554051584,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": 2
+   }
+  },
+  {
+   "id": 124554051585,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": null
+   }
+  }
+ ]
+}

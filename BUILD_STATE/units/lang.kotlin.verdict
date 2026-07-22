@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (4 passed); falsified RED→GREEN on both language-tag and RESOLVES_TO sink hop; I3/I2/schema conformant; only joern_adapter.py touched (language-threading fix), no protected-path/fixture/gate tamper, fixture a genuine exec-vs-gc discriminator.

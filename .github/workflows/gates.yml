@@ -1,0 +1,118 @@
+name: gates
+
+# Deterministic CI gates (CLAUDE.md §1, §5). Two named status checks:
+#   nodb-gate  — schema conformance + fixture polarity, no services (always-on).
+#   graph-gate — the same neo4j invariants the project runs locally, brought up
+#                THROUGH the project's own infra/ + scripts/ (no hand-rolled
+#                provisioning). CI never decides a verdict and never self-merges;
+#                merge stays a human action once both checks are green.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least privilege: the gates only read the checkout.
+permissions:
+  contents: read
+
+# Collapse redundant runs on a fast-moving PR; never cancel an in-flight run on main.
+concurrency:
+  group: gates-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ── Always-on required check. Runs on every change, needs no services. ──────
+  nodb-gate:
+    name: nodb-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install deps
+        run: pip install -r requirements.txt
+      - name: no-db gate (schema conformance + fixture polarity)
+        run: pytest tests/ -m "not neo4j" -v
+
+  # ── Graph gate. Brings up the data plane the project's own way and runs the ──
+  #    neo4j-marked invariants. timeout-minutes bounds a hung boot.
+  graph-gate:
+    name: graph-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The compose file already pins neo4j:5.26-enterprise and accepts the
+      # Enterprise licence; this restates the licence acceptance at the job level
+      # per the CI contract. The bolt creds below are the conftest *_changeme dev
+      # defaults — throwaway CI creds for a fresh, torn-down container, never
+      # production secrets.
+      NEO4J_ACCEPT_LICENSE_AGREEMENT: "yes"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install deps (neo4j driver for the populate step + pytest)
+        run: pip install -r requirements.txt
+
+      - name: bring up the data plane (project's own compose)
+        run: docker compose -f infra/docker-compose.yml up -d
+
+      - name: wait for provisioning — init container exit 0 (bootstrap.sh's wait logic)
+        run: |
+          set -uo pipefail
+          # The one-shot init container is restart:no and exits when init.sh
+          # finishes provisioning (databases -> constraints -> composite -> RBAC
+          # roles -> users). Its exit code IS the provisioning verdict — this is
+          # scripts/bootstrap.sh's wait, reused verbatim (not a new path).
+          INIT_CONTAINER="sentry-neo4j-init"
+          INIT_EXIT="$(docker wait "$INIT_CONTAINER" 2>/dev/null || echo 1)"
+          echo "init container exit code: ${INIT_EXIT}"
+          if [ "$INIT_EXIT" != "0" ]; then
+            echo "ERROR: provisioning failed. Logs:" >&2
+            docker logs "$INIT_CONTAINER" 2>&1 | tail -n 40
+            exit 1
+          fi
+          docker logs "$INIT_CONTAINER" 2>&1 | tail -n 12
+
+      # Loaders in dependency order. reference snapshot MUST precede OSV (so
+      # ALIASES_CVE resolves to the already-loaded Cve). The S2 'gold' deps seed
+      # and the p2-roundtrip populate supply the system-side data the -m neo4j
+      # invariants assert on (purl-match non-vacuity, provenance/partition
+      # framework non-vacuity). All run against the real container, sentry-neo4j.
+      - name: load reference snapshot (gold CVE chain)
+        run: bash scripts/load_reference_snapshot.sh
+      - name: load OSV snapshot (purl-native affected ranges)
+        run: bash scripts/load_osv_snapshot.sh
+      - name: seed S2 gold deps (scan_id='gold' — purl-match polarity non-vacuity)
+        run: bash scripts/seed_s2_throwaway_deps.sh
+      - name: system round-trip populate (scan_id='p2-roundtrip' via collector framework)
+        run: bash scripts/populate_system_roundtrip.sh
+      - name: CPG adapter populate (scan_id='cpg-vuln'/'cpg-patched' via the P3 adapter)
+        run: bash scripts/populate_cpg_partitions.sh
+      # The bridge populate MUST follow the CPG populate: EXPORTS_MODULE targets the
+      # CpgModule('yaml') the adapter lands, so the Dependency + bridge are written into
+      # those same partitions (Doc 9 §2). Out of order, the edge would dangle.
+      - name: dependency bridge populate (Dependency + EXPORTS_MODULE into cpg-vuln/cpg-patched)
+        run: bash scripts/populate_dependency_bridge.sh
+
+      # P5 — the flagship. The Snapshot node every Finding pins to (version store, INV-PIN)
+      # must exist before the verdict runs; then the verdict materializes the FIRE Finding
+      # into sentry-system as verdict_role (cpg-vuln FIRE, cpg-patched SILENT). These MUST
+      # follow the bridge populate (the verdict reads the bridge it walks) and the reference
+      # snapshot load (the right side of the join).
+      - name: version-store Snapshot populate (Snapshot the Finding pins to, as memory_role)
+        run: bash scripts/populate_version_snapshot.sh
+      - name: flagship verdict populate (reachable_vulnerable_dependency Finding, as verdict_role)
+        run: bash scripts/populate_verdict.sh
+
+      - name: graph gate (neo4j-marked invariants)
+        run: pytest tests/ -m neo4j -v
+
+      - name: tear down (always)
+        if: always()
+        run: docker compose -f infra/docker-compose.yml down -v

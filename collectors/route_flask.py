@@ -1,0 +1,165 @@
+"""
+Doc 21 §7-8 L4 — Flask route detector (route.flask unit).
+
+`detect_routes` recognises Flask route registrations in the canonical CpgCall stream and
+recovers, for each one, the service-side Endpoint it declares: the route path plus the HTTP
+method(s) the decorator names. It is the service-SIDE counterpart to the per-protocol xsvc
+client detectors — where those recover the channel_id an outbound CpgCall *targets*, this
+recovers the channel_id an inbound route *exposes*, plus the handler the request routes to.
+
+It is a pure detector — it returns inert endpoint dicts and writes NOTHING. The graph write
+is the correlator's job (`collectors/correlate.py::correlate_routes` emits the ROUTES_TO edge
+through `framework.py`, normalize-before-write). Keeping detection separate from emission is
+what lets ONE correlator stitch every framework's routes with no per-framework write logic
+(I4 / CLAUDE.md §4).
+
+Flask dispatch shape (flask.Flask / flask.Blueprint decorators):
+
+    @app.route('/charge', methods=['POST'])     # explicit verb(s) via the methods= kwarg
+    @app.route('/charge')                        # no methods= -> Flask defaults to GET
+    @app.post('/charge')                         # Flask 2.0 verb shortcut (verb == short name)
+    @bp.route('/charge', methods=['PUT'])        # Blueprint decorator, identical shape
+
+Unlike Django — whose function views dispatch the verb *inside* the view, so a Django endpoint
+carries a route but NO method — the Flask decorator NAMES the verb. So a Flask endpoint carries
+BOTH a route and an http_method, and the gate asserts both. A `methods=[...]` list with several
+verbs registers ONE handler for several methods; each (method, route) pair is a distinct
+cross-service channel, so we emit one endpoint per method.
+
+The recovered channel_id is the correlation key a cross-service CpgCall matches against via
+CALLS_ENDPOINT (Doc 21 §7). For an HTTP verb-bearing route that key is method+route — the
+G-XSVC-HTTP contract matches a client call on the same method AND route — so channel_id is
+`"<METHOD> <route>"`, deliberately finer than the Django sibling's route-only key because Flask
+(unlike Django) recovers the verb. It is RECOVERED from the call's own source, never invented.
+
+Both polarities (§1.4): a Flask route registration -> exactly one endpoint per method at its
+route; any non-route call (a logger call, a business call — present in every service) -> none.
+A detector keyed on the Flask route registrars alone can never fire on the latter.
+"""
+from __future__ import annotations
+
+import re
+
+# Flask receivers whose decorator methods register routes: the application object
+# (flask.Flask) and modular blueprints (flask.Blueprint). Matching the RESOLVED receiver class
+# (post-adapter) rather than the surface token `app`/`bp` is what keeps an unrelated object's
+# `.route()`/`.post()` — or FastAPI's `fastapi.FastAPI.post` — from being read as a Flask route.
+_FLASK_RECEIVERS = ("flask.Flask", "flask.Blueprint")
+
+# Route registrars. `route` names its verb(s) via a methods= kwarg (Flask defaults to GET when
+# it is omitted); the rest are the Flask 2.0 verb shortcuts whose short name IS the HTTP method.
+_FLASK_VERB_FUNCS = frozenset({"get", "post", "put", "delete", "patch"})
+_FLASK_ROUTE_FUNCS = frozenset({"route"}) | _FLASK_VERB_FUNCS
+
+_DEFAULT_METHOD = "GET"  # Flask's default verb when @app.route carries no methods= kwarg.
+
+# First string literal in a fragment — the route path is Flask's first positional arg. Tolerates
+# the r/b/f/u string prefixes and either quote style; `.*?` is non-greedy so it stops at the
+# closing quote of the FIRST literal.
+_FIRST_STRING_LITERAL = re.compile(r"""[rbufRBUF]{0,2}(['"])(.*?)\1""")
+# The methods= keyword's list/tuple body, e.g. methods=['GET', 'POST'] -> "'GET', 'POST'".
+_METHODS_KWARG = re.compile(r"""methods\s*=\s*[\[(]([^\])]*)[\])]""")
+# Every string literal inside such a body — used to pull the verbs out of the methods= list.
+_STRING_LITERAL = re.compile(r"""[rbufRBUF]{0,2}['"]([^'"]*)['"]""")
+
+
+def _split(method_full_name: str) -> tuple[str, str]:
+    """Split a resolved full name into (receiver_class, short_func) — e.g.
+    'flask.Flask.route' -> ('flask.Flask', 'route')."""
+    receiver, _, func = method_full_name.rpartition(".")
+    return receiver, func
+
+
+def _is_flask_route(receiver: str, func: str) -> bool:
+    """True iff a Flask app/blueprint decorator registers a route: the short name is a route
+    registrar AND the receiver class is flask.Flask / flask.Blueprint. Requiring BOTH is what
+    keeps a same-named call on any other object (FastAPI's fastapi.FastAPI.post, a shadowed
+    local `route()`) silent — the module-namespace discrimination the Django sibling uses."""
+    if func not in _FLASK_ROUTE_FUNCS:
+        return False
+    return any(receiver == r or receiver.startswith(r + ".") for r in _FLASK_RECEIVERS)
+
+
+def _first_arg(args: str) -> str:
+    """The first positional argument's source: the substring up to the first top-level comma
+    or the closing paren. Bracket- and quote-aware so a comma inside the route literal or a
+    nested methods=[...] does not split it early. This confines route recovery to arg 1 — a
+    Flask route is the first positional, so a non-literal first arg (route built from a
+    variable) yields NO literal and thus no endpoint, never a verb string from methods=[...]
+    mistaken for a route."""
+    depth = 0
+    quote = ""
+    for i, ch in enumerate(args):
+        if quote:
+            if ch == quote:
+                quote = ""
+            continue
+        if ch in "'\"":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                return args[:i]
+            depth -= 1
+        elif ch == "," and depth == 0:
+            return args[:i]
+    return args
+
+
+def _recover_route(code: str) -> str | None:
+    """Recover the route path: the first string literal of the call's FIRST positional arg.
+    Returns None when that arg is not a literal (route built from a variable) — no literal
+    means no channel_id to correlate on, so we emit no endpoint rather than a guessed one."""
+    if not code:
+        return None
+    open_paren = code.find("(")
+    if open_paren == -1:
+        return None
+    m = _FIRST_STRING_LITERAL.search(_first_arg(code[open_paren + 1:]))
+    return m.group(2) if m else None
+
+
+def _recover_methods(func: str, code: str) -> list[str]:
+    """Recover the HTTP verb(s) this registration answers. A verb shortcut (@app.post) names
+    its method in the short name itself; @app.route reads its methods= kwarg and falls back to
+    Flask's GET default when the kwarg is absent. De-duplicated, order-preserving."""
+    if func in _FLASK_VERB_FUNCS:
+        return [func.upper()]
+    m = _METHODS_KWARG.search(code or "")
+    if not m:
+        return [_DEFAULT_METHOD]
+    seen: list[str] = []
+    for verb in _STRING_LITERAL.findall(m.group(1)):
+        v = verb.upper()
+        if v and v not in seen:
+            seen.append(v)
+    return seen or [_DEFAULT_METHOD]
+
+
+def detect_routes(calls: list[dict]) -> list[dict]:
+    """Recover Flask-declared Endpoints from a canonical CpgCall stream.
+
+    calls: canonical CpgCall dicts (post-adapter form), each with `method_full_name`, `code`,
+           and `handler_full_name`.
+    returns: one endpoint dict {channel_id, http_method, route, handler_full_name} per
+             (method, route) a Flask route registration declares. channel_id == "<METHOD>
+             <route>" (the HTTP correlation key, Doc 21 §7). Non-route calls yield nothing.
+    """
+    endpoints: list[dict] = []
+    for call in calls:
+        receiver, func = _split(call.get("method_full_name", ""))
+        if not _is_flask_route(receiver, func):
+            continue
+        code = call.get("code", "")
+        route = _recover_route(code)
+        if route is None:
+            continue
+        for method in _recover_methods(func, code):
+            endpoints.append({
+                "channel_id": f"{method} {route}",
+                "http_method": method,
+                "route": route,
+                "handler_full_name": call.get("handler_full_name"),
+            })
+    return endpoints

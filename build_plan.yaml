@@ -1,0 +1,167 @@
+# Doc 17 companion — Master Build Plan (machine-readable phase sequence).
+# loop.sh (Doc 13) is pointed at one phase's `gate.selector` at a time. Phases are
+# FULLY BLOCKING: never start N+1 before N is green AND human-approved. Every
+# `gate.id` here must exist in gate_registry.yaml (enforced by
+# tests/test_build_plan_consistency.py). Docs marked (pending) are not yet written;
+# the phase that needs one is blocked until it is.
+
+scope: data plane + build machinery (Docs 1-16). Control plane, interaction
+  plane, and v3/v4 are sequenced in Doc 20, not here.
+
+principle: prove narrow first. Reach the flagship both-polarity proof on a real
+  graph as early as possible (Phase 5), then broaden (Phase 6+).
+
+# Single source of "where we are" (the gate-closing ritual, CLAUDE.md §1). A fresh
+# session starts on current_phase. Each phase carries status: approved | active |
+# pending; exactly one phase is `active` and it equals current_phase. Approved phases
+# carry approved_commit + approved_date. current_phase advances and a phase flips to
+# approved ONLY after its gate is green AND the human approves — approval is the
+# human's, never the agent's (the Wall / build-loop discipline).
+current_phase: P6
+# P6 is approved and is the TERMINAL data-plane phase: no phase remains active and there
+# is no P7. The data plane + build machinery (Docs 1–16) is complete across P0–P6; the
+# next horizon is the control plane (Doc 20), sequenced separately, not here. current_phase
+# stays at the now-approved terminal phase so the plan-complete invariant holds
+# (tests/test_build_plan_consistency.py::test_at_most_one_active_phase_and_it_is_current:
+# with no active phase, current_phase must point at an approved phase).
+plan_complete: true
+
+phases:
+
+  - id: P0
+    name: Environment + contracts well-formed
+    status: approved
+    approved_commit: 10b50e9
+    approved_date: '2026-06-30'
+    docs: ["01", "02", "03", "11", "12", "13", "16"]
+    depends_on: []
+    precondition: "docker compose -f infra/docker-compose.yml up -d ; init container exits 0"
+    build_unit: >
+      No new code. Bring up infra/, confirm provisioning: sentry-system /
+      sentry-reference / sentry-version online, sentry-fabric composite online,
+      NODE KEY + existence constraints present, 7 roles present, narrator_role
+      write rejected, a duplicate MERGE does not duplicate (NODE KEY idempotency),
+      a composite CALL{USE ...} query runs (Doc 3 s10).
+    gate:
+      ids: [G-SCHEMA-WELLFORMED, G-INVARIANT-COVERAGE, G-RBAC-WALL]
+      selector_nodb: 'tests/test_schema_conformance.py tests/test_registry_coverage.py'
+      selector_graph: 'tests/test_graph_invariants.py -k rbac'
+    exit_criteria: "structural gates green; with infra up, RBAC wall green; human approves."
+    downstream_note: "Every later phase assumes this environment and these contracts."
+
+  - id: P1
+    name: Reference knowledge graph — gold snapshot
+    status: approved
+    approved_commit: 10b50e9
+    approved_date: '2026-06-30'
+    docs: ["05 (pending)"]
+    depends_on: [P0]
+    build_unit: >
+      Load a minimal immutable snapshot covering the gold chain:
+      Cve(CVE-2020-14343) -HAS_WEAKNESS-> Cwe(CWE-502), -AFFECTS-> Cpe(pyyaml),
+      -HAS_SCORE-> Cvss. Source = NVD API 2.0 / MITRE. Snapshot pinned
+      (snapshot_id, extraction_model_version). reference_layer=structured_spine.
+    gate:
+      ids: [G-GRAPH-PROVENANCE, G-GRAPH-PARTITION]
+      selector_graph: 'tests/test_graph_invariants.py -k "provenance or partition"'
+    exit_criteria: "reference canon conformant (provenance=declared, snapshot_id present); gold CVE chain present; human approves."
+    downstream_note: "Right side of the flagship join. Immutable; every Finding pins to this snapshot."
+
+  - id: P2
+    name: System graph store + collector framework
+    status: approved
+    approved_commit: eaaca90
+    approved_date: '2026-06-30'
+    docs: ["04 (pending)", "07 (pending)"]
+    depends_on: [P0]
+    build_unit: >
+      The write/read layer over sentry-system: partition-by-scan_id, idempotent
+      MERGE-on-NODE-KEY, provenance set at write time, the collector base class
+      (normalize-before-write contract, uid synthesis helper).
+    gate:
+      ids: [G-GRAPH-PROVENANCE, G-GRAPH-PARTITION]
+      selector_graph: 'tests/test_graph_invariants.py -k "provenance or partition"'
+    exit_criteria: "a conformant write round-trips; a malformed write is rejected by a constraint; a re-write does not duplicate; human approves."
+    downstream_note: "Every collector (P3, P4, P6) is built on this framework."
+
+  - id: P3
+    name: CPG adapter normalization (the big one)
+    status: approved
+    approved_commit: f078831
+    approved_date: '2026-06-30'
+    docs: ["08 (pending)"]
+    depends_on: [P2]
+    build_unit: >
+      Wrap a CPG frontend (Joern / tree-sitter). Normalize vulnerable_target.py
+      AND patched_target.py to canonical CpgMethod/CpgCall/CpgModule/CpgFile/
+      EntryPoint with cpg_type preserved, dispatch->provenance on RESOLVES_TO,
+      scan_id + synthesized uid on every node, exposed EntryPoint for
+      handle_request. Add CONTAINS_CALL / ENTERS_AT / RESOLVES_TO edges.
+    gate:
+      ids: [G-GRAPH-PROVENANCE, G-GRAPH-PARTITION, G-FIXTURE-POLARITY]
+      selector_nodb: 'tests/test_fixture_polarity.py'
+      selector_graph: 'tests/test_graph_invariants.py -k "provenance or partition"'
+    exit_criteria: "both fixtures land schema-valid in the graph; AST oracle polarity still holds; human approves."
+    downstream_note: "Produces the code region the reachability traversal walks. The in-graph reach gate is Phase 5 (needs the bridge)."
+
+  - id: P4
+    name: Dependency collector + the bridge
+    status: approved
+    approved_commit: c602a11
+    approved_date: '2026-06-30'
+    docs: ["09 (pending)"]
+    depends_on: [P2]
+    build_unit: >
+      Parse fixtures/pyyaml_gold/sbom.json (CycloneDX 1.6) ->
+      Dependency(pkg:pypi/pyyaml@5.3.1, scope=required, provenance=declared).
+      Build EXPORTS_MODULE bridge pyyaml -> CpgModule(yaml): provenance=declared
+      if package metadata states the module else inferred.
+    gate:
+      ids: [G-GRAPH-BRIDGE]
+      selector_graph: 'tests/test_graph_invariants.py -k bridge'
+    exit_criteria: "bridge resolves pyyaml@5.3.1 -> module 'yaml'; human approves."
+    downstream_note: "Without the bridge the flagship join returns zero rows. Built before Phase 5."
+
+  - id: P5
+    name: FLAGSHIP — reachable-vulnerable-dependency, both polarities on the graph
+    status: approved
+    approved_commit: c689a7d
+    approved_date: '2026-06-30'
+    milestone: true
+    docs: ["01", "11", "12", "minimal verdict query (control-plane seam, full version in Doc 20)"]
+    depends_on: [P1, P3, P4]
+    build_unit: >
+      The minimal verdict query over sentry-fabric: read sentry-system (entry ->
+      reachable yaml.load) and sentry-reference (pyyaml CPE -> CVE-2020-14343),
+      join across the composite, write a Finding(reachable_vulnerable_dependency,
+      confidence per weakest-edge, reference_snapshot_id) into sentry-system as
+      verdict_role. Runs on BOTH fixtures.
+    gate:
+      ids: [G-GRAPH-REACH, G-GRAPH-BRIDGE, G-GRAPH-PIN, G-RBAC-WALL]
+      selector_graph: 'tests/test_graph_invariants.py -k "reach or bridge or pin or rbac"'
+    exit_criteria: >
+      vulnerable graph FIRES (Finding written, pinned to snapshot); patched graph
+      SILENT; Finding written by verdict_role NOT narrator_role; narrator write
+      still rejected; human approves. THIS IS THE DATA-PLANE SUCCESS CRITERION.
+    downstream_note: "The first verdict query is the data-plane<->control-plane seam. Full control plane = Doc 20."
+
+  - id: P6
+    name: Breadth — secret + config collectors, more fixtures
+    status: approved
+    approved_commit: 863d58e
+    approved_date: '2026-06-30'
+    docs: ["10", "14", "15"]
+    depends_on: [P5]
+    build_unit: >
+      Secret + Config collectors. New both-polarity fixtures for additional CWEs /
+      languages, each with expected.json. Tier 3 fenced corpus to scale breadth.
+    gate:
+      ids: [G-SCHEMA-WELLFORMED, G-FIXTURE-POLARITY, G-GRAPH-PROVENANCE]
+      selector_nodb: 'tests/test_schema_conformance.py tests/test_fixture_polarity.py'
+    exit_criteria: "each new capability arrives with a green both-polarity fixture; human approves per capability."
+    downstream_note: "Only begins after the flagship is proven. Breadth never precedes the narrow proof."
+
+gate_to_loop: >
+  For phase Pn, run:  ./loop/loop.sh "<Pn.name>" "<Pn.gate.selector_graph>" 25 5.00
+  The no-db selector runs first in CI on every change; the graph selector runs
+  with infra/ up. loop.sh stops on green (await approval) or on the budget guard.

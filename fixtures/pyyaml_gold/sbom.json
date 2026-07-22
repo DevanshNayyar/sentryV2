@@ -1,0 +1,27 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-06-30T00:00:00Z",
+    "component": { "type": "application", "name": "gold-target", "version": "0.0.0" }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "PyYAML",
+      "version": "5.3.1",
+      "purl": "pkg:pypi/pyyaml@5.3.1",
+      "scope": "required",
+      "evidence": {
+        "identity": {
+          "field": "purl",
+          "confidence": 1.0,
+          "methods": [
+            { "technique": "manifest-analysis", "confidence": 1.0, "value": "requirements.txt" }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_doc": "FROZEN ground truth for G-CP-INVENTORY-FULL / G-CP-DISPATCH-FULL. Discovery must find EXACTLY these (set-equality) — no phantoms, nothing missing.",
+  "languages": ["python", "go", "javascript"],
+  "services": [
+    {"name": "api",    "primary_language": "python",     "root_path": "services/api"},
+    {"name": "worker", "primary_language": "go",         "root_path": "services/worker"},
+    {"name": "web",    "primary_language": "javascript", "root_path": "services/web"}
+  ],
+  "dependencies": [
+    {"name": "flask",   "service": "api"},
+    {"name": "pyyaml",  "service": "api"},
+    {"name": "gin",     "service": "worker", "purl_hint": "github.com/gin-gonic/gin"},
+    {"name": "express", "service": "web"}
+  ],
+  "expected_dispatch": {
+    "api":    ["joern_adapter", "dependency_collector"],
+    "worker": ["joern_adapter", "dependency_collector"],
+    "web":    ["joern_adapter", "dependency_collector"]
+  }
+}

@@ -1,0 +1,341 @@
+/* Finding deep-dive — the Wall drawn as a literal divider (§7 S3). */
+
+.dd {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-5) var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.dd-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.dd-crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-lo);
+  font-size: 0.8125rem;
+  flex-wrap: wrap;
+}
+.dd-crumb a:hover {
+  color: var(--text);
+}
+
+.dd-title {
+  color: var(--text-hi);
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dd-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.dd-meta .meta-fact {
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  color: var(--text-lo);
+}
+
+/* --------------------------- NarratorBlock ----------------------------- */
+
+.narrator-block {
+  border: 1px solid color-mix(in srgb, var(--narrated) 30%, var(--line));
+  border-left: 3px solid var(--narrated);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--narrated) 4%, var(--surface-1));
+  padding: var(--s-4) var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.narrator-block .narrator-prose {
+  font-family: var(--font-serif-stack);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-hi);
+  max-width: 68ch;
+}
+
+.narrator-block .narrator-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+/* ----------------------------- VerdictCard ----------------------------- */
+
+.verdict-card {
+  border: 1px solid color-mix(in srgb, var(--machine) 25%, var(--line));
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.verdict-facts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+  flex-wrap: wrap;
+}
+
+.verdict-fact {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.verdict-fact .k {
+  color: var(--text-lo);
+}
+.verdict-fact .v {
+  color: var(--machine-text);
+}
+
+.verdict-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+}
+
+.verdict-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--machine-text);
+  text-transform: uppercase;
+}
+.verdict-section-title .sub {
+  color: var(--text-lo);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.reason-chips {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.evidence-block {
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  padding: var(--s-3) var(--s-4);
+  overflow-x: auto;
+}
+.evidence-block .tuple {
+  white-space: nowrap;
+}
+.evidence-block .tuple + .tuple {
+  margin-top: 4px;
+}
+.evidence-block .idx {
+  color: var(--text-lo);
+}
+
+/* -------------------------- ReachabilityTrace -------------------------- */
+
+.trace {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: baseline;
+  padding: 6px var(--s-2);
+  border-radius: var(--radius-chip);
+  animation: trace-in 240ms ease both;
+}
+.trace-row:hover {
+  background: var(--surface-2);
+}
+@keyframes trace-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.trace-marker {
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  color: var(--machine-text);
+  text-align: center;
+}
+.trace-row[data-kind="SINK"] .trace-marker {
+  color: var(--sev-critical);
+}
+
+.trace-main {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.trace-kind {
+  font-family: var(--font-mono-stack);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--text-lo);
+}
+.trace-row[data-kind="ENTRYPOINT"] .trace-kind {
+  color: var(--machine-text);
+}
+.trace-row[data-kind="SINK"] .trace-kind {
+  color: var(--sev-critical);
+}
+.trace-label {
+  font-family: var(--font-mono-stack);
+  font-size: 0.875rem;
+  color: var(--text-hi);
+  overflow-wrap: anywhere;
+}
+.trace-note {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--sev-high);
+}
+
+.trace-side {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.trace-loc {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+  white-space: nowrap;
+}
+
+.trace-edge {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 2px var(--s-2) 2px 34px;
+  animation: trace-in 240ms ease both;
+}
+.trace-edge-arrow {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+}
+.trace-edge-type {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--machine-text);
+}
+.trace-weakest {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--prov-inferred-text);
+  font-weight: 600;
+}
+
+.trace-actions {
+  padding-top: var(--s-2);
+}
+
+/* --------------------------- DispositionBar ---------------------------- */
+
+.dispo {
+  border: 1px solid color-mix(in srgb, var(--human) 35%, var(--line));
+  border-left: 3px solid var(--human);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--human) 4%, var(--surface-1));
+  padding: var(--s-4) var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.dispo-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.dispo-current {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  color: var(--text);
+}
+.dispo-current b {
+  color: var(--human-text);
+  font-weight: 600;
+}
+
+.dispo-pending {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  color: var(--human-text);
+  border-top: 1px dashed color-mix(in srgb, var(--human) 40%, var(--line));
+  padding-top: var(--s-3);
+}
+.dispo-pending .dispo-withdraw {
+  color: var(--text-lo);
+  text-decoration: underline;
+  font-size: 0.75rem;
+}
+.dispo-pending .dispo-withdraw:hover {
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .dd {
+    padding: var(--s-4) var(--s-3) var(--s-7);
+  }
+  .dd-title {
+    font-size: 1.5rem;
+  }
+  .trace-row {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .trace-side {
+    grid-column: 2;
+  }
+  .dispo-current {
+    margin-left: 0;
+  }
+}

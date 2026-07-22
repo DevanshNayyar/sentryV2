@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-DEP-CHECKOV green (3/3) and falsifiable (RED when fail-only filter removed, restored GREEN); ConfigItem output schema-conformant (declared, no Finding); no protected-path tamper and CKV_AWS_53 not hardcoded.

@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN and proven able to go RED (falsified on the new surface, restored byte-identical); I2 both-polarity independently reproduced through framework.py; seams match Doc 21 §8.2/8.3 verbatim; no gate/fixture/invariant weakened (invariants correctly deferred to spine.invariant-gates).

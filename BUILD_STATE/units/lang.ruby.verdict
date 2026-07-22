@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-ADAPTER-POLARITY-RUBY GREEN (4/4) and independently falsified RED->GREEN on both language & known-safe axes; schema conformance + 10-gate sweep 46 passed; no protected-path tamper, diff is only the shared I3 language-threading fix.

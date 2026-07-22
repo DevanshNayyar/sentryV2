@@ -1,0 +1,24 @@
+{
+  "fixture": "config_sample",
+  "description": "Config collector both-polarity (Doc 10). A declared `key = value` app manifest. The ConfigCollector records security-relevant config KEYS as ConfigItem facts (key/value/resource_path, provenance=declared); it does NOT judge them dangerous — that is a verdict (Doc 20, the Wall).",
+  "collector": "ConfigCollector",
+  "polarities": [
+    {
+      "name": "insecure",
+      "target": "insecure_app.conf",
+      "polarity": "FIRE",
+      "maps_to_invariant": "INV-CONFIG-POS",
+      "expected_config_items": [
+        {"resource_path": "insecure_app.conf#debug", "key": "debug", "value": "true", "provenance": "declared"},
+        {"resource_path": "insecure_app.conf#allow_ingress_cidr", "key": "allow_ingress_cidr", "value": "0.0.0.0/0", "provenance": "declared"}
+      ]
+    },
+    {
+      "name": "safe",
+      "target": "safe_app.conf",
+      "polarity": "SILENT",
+      "maps_to_invariant": "INV-CONFIG-NEG",
+      "expected_config_items": []
+    }
+  ]
+}

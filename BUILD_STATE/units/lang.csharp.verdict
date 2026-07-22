@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN 4/4 over the real csharpsrc2cpg capture; falsifiable RED→GREEN on both the language axis (collector) and the known-safe polarity (fixture); I3/schema conformant; no protected-path tamper, gate+fixtures are the committed human-authored artifacts, only change is the shared +17/-2 language-threading fix.

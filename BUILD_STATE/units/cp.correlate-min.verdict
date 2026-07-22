@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (4 passed); both polarities falsified RED→GREEN on real code defects; bridge schema-validated + capped inferred (I2/§2.5), Seam A binds real collectors (no shadow), I5 shape correct; builder stayed in dispatch/, tests/gate untouched.

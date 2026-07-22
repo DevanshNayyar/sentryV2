@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-CATALOG-JS-TAINT re-run GREEN (2 passed); 3 independent falsifications (drop sink / drop source / swap dangerous_arg 1→2) each went RED for the right reason and restored to GREEN; DATA-only in dispatch/catalog_data/ with a Wall-clean additive merge (30 sibling taint tests still pass); the SAFE negative is meaningful (same catalogued child_process.exec sink present, silent only because 0 tainted flows).

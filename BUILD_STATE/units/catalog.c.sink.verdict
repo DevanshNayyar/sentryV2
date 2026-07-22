@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed); both-polarity falsification RED→GREEN through the real pipeline (remove strcpy→vuln SILENT; catalogue strncpy→safe FIRES, so the negative is discriminating not vacuous); pure data in dispatch/catalog_data/ (Wall holds, no engine/schema/verdict/protected-path change); gate+fixtures human-authored in a separate arming commit.

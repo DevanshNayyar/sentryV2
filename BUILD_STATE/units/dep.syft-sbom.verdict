@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-DEP-SYFT GREEN (3/3), falsified RED→GREEN (hardcoded-purl → safe polarity fails, restored → green), I2/schema-conformant (Dependency-only, no Finding, refuses vulnerabilities array), no protected-path/fixture/gate tamper.

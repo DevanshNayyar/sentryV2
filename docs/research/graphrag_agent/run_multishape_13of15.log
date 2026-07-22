@@ -1,0 +1,1193 @@
+
+======================================================================
+TURN 1 — sending: 'Investigate scan_id = b80098aeec3c9040d2a4b45891cd11621540821b. Begin your breadth-first sweep.'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "req.body" OR c.code CONTAINS "req.query" OR c.code CONTAINS "req.params" OR c.code CONTAINS "req.headers" OR c.code CONTAINS "req.session" OR c.code CONTAINS "req.cookies") RETURN c.code AS code, c.name AS name, c.method_full_name AS method_full_name LIMIT 100
+
+--- query result ---
+{
+  "row_count": 100,
+  "rows": [
+    {
+      "code": "(_tmp_6 = req.session)",
+      "name": null,
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "this.handleProfileUpdate = (req, res, next) => {\n\n        const {\n            firstName,\n            lastName,\n            ssn,\n            dob,\n            address,\n            bankAcc,\n            bankRouting\n        } = req.body;\n\n        // Fix for Section: ReDoS attack\n        // The following regexPattern that is used to validate the bankRouting number is insecure and vulnerable to\n        // catastrophic backtracking which means that specific type of input may cause it to consume all CPU resources\n        // with an exponential time until it completes\n        // --\n        // The Fix: Instead of using greedy quantifiers the same regex will work if we omit the second quantifier +\n        // const regexPattern = /([0-9]+)\\#/;\n        const regexPattern = /([0-9]+)+\\#/;\n        // Allow only numbers with a suffix of the letter #, for example: 'XXXXXX#'\n        const testComplyWithRequirements = regexPattern.test(bankRouting);\n        // if the regex test fails we do not allow sa...",
+      "name": null,
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "req.body",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "_tmp_3 = req.session",
+      "name": null,
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "req.body.roth",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "req.session",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "this.isAdminUserMiddleware = (req, res, next) => {\n        if (req.session.userId) {\n            return userDAO.getUserById(req.session.userId, (err, user) => {\n               return user && user.isAdmin ? next() : res.redirect(\"/login\");\n            });\n        }\n        console.log(\"redirecting to login\");\n        return res.redirect(\"/login\");\n\n    }",
+      "name": null,
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "req.body",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "req.session.userId",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "req.body.memo",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "_tmp_3 = req.body",
+      "name": null,
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "req.body",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "req.session",
+      "name": null,
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "req.session.userId",
+      "name": null,
+      "method_full_name": "<operator>.fi
+
+======================================================================
+TURN 2 — sending: '[query result]\n{\n  "row_count": 100,\n  "rows": [\n    {\n      "code": "(_tmp_6 = req.session)",\n      "name": null,\n      "method_full_name": "<operator>.assignment"\n    },\n    {\n      "code": "this.ha'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "req.body" OR c.code CONTAINS "req.query" OR c.code CONTAINS "req.params" OR c.code CONTAINS "req.headers" OR c.code CONTAINS "req.session" OR c.code CONTAINS "req.cookies") RETURN c.code AS code, c.name AS name, c.method_full_name AS method_full_name SKIP 100 LIMIT 100
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 3 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (src:CpgCall)-[:FLOWS_TO]->(dst:CpgCall) WHERE src.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (src.code CONTAINS "req.body" OR src.code CONTAINS "req.query" OR src.code CONTAINS "req.params" OR src.code CONTAINS "req.headers" OR src.code CONTAINS "req.session" OR src.code CONTAINS "req.cookies") RETURN DISTINCT dst.name AS name, dst.method_full_name AS method_full_name, substring(dst.code,0,200) AS code LIMIT 150
+
+--- query result ---
+{
+  "row_count": 3,
+  "rows": [
+    {
+      "name": null,
+      "method_full_name": "isNaN",
+      "code": "isNaN(roth)"
+    },
+    {
+      "name": null,
+      "method_full_name": "isNaN",
+      "code": "isNaN(preTax)"
+    },
+    {
+      "name": null,
+      "method_full_name": "isNaN",
+      "code": "isNaN(afterTax)"
+    }
+  ]
+}
+
+======================================================================
+TURN 4 — sending: '[query result]\n{\n  "row_count": 3,\n  "rows": [\n    {\n      "name": null,\n      "method_full_name": "isNaN",\n      "code": "isNaN(roth)"\n    },\n    {\n      "name": null,\n      "method_full_name": "isNa'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "SELECT" OR c.code CONTAINS "query(" OR c.code CONTAINS "exec(" OR c.code CONTAINS "redirect(" OR c.code CONTAINS "render(" OR c.code CONTAINS "eval(" OR c.code CONTAINS "innerHTML" OR c.code CONTAINS "child_process" OR c.code CONTAINS ".find(" OR c.code CONTAINS "$where") RETURN c.code AS code, c.method_full_name AS method_full_name LIMIT 100
+
+--- query result ---
+{
+  "row_count": 100,
+  "rows": [
+    {
+      "code": "(_tmp_7 = allocationsCol.find(searchCriteria())).toArray",
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "const errorHandler = (err, req, res,next) => {\n\n    \"use strict\";\n\n    console.error(err.message);\n    console.error(err.stack);\n    res.status(500);\n    res.render(\"error-template\", {\n        error: err\n    });\n}",
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "this.isAdminUserMiddleware = (req, res, next) => {\n        if (req.session.userId) {\n            return userDAO.getUserById(req.session.userId, (err, user) => {\n               return user && user.isAdmin ? next() : res.redirect(\"/login\");\n            });\n        }\n        console.log(\"redirecting to login\");\n        return res.redirect(\"/login\");\n\n    }",
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "res.redirect(\"/\")",
+      "method_full_name": "<unknownFullName>"
+    },
+    {
+      "code": "res.render(`tutorial/${page}`, {\n            environmentalScripts\n        })",
+      "method_full_name": "<unknownFullName>"
+    },
+    {
+      "code": "res.render(\"profile\", {\n                ...doc,\n                environmentalScripts\n            })",
+      "method_full_name": "<unknownFullName>"
+    },
+    {
+      "code": "res.render(\"signup\", {\n                        ...errors,\n                        environmentalScripts\n                    })",
+      "method_full_name": "<unknownFullName>"
+    },
+    {
+      "code": "profile.getByUserId(parseInt(userId), (err, doc) => {\n            if (err) return next(err);\n            doc.userId = userId;\n\n            // @TODO @FIXME\n            // while the developer intentions were correct in encoding the user supplied input so it\n            // doesn't end up as an XSS attack, the context is incorrect as it is encoding the firstname for HTML\n            // while this same variable is also used in the context of a URL link element\n            doc.website = ESAPI.encoder().encodeForHTML(doc.website);\n            // fix it by replacing the above with another template variable that is used for \n            // the context of a URL in a link header\n            // doc.website = ESAPI.encoder().encodeForURL(doc.website)\n\n            return res.render(\"profile\", {\n                ...doc,\n                environmentalScripts\n            });\n        })",
+      "method_full_name": "<unknownFullName>"
+    },
+    {
+      "code": "res.render(\"profile\", {\n                    ...user,\n                    environmentalScripts\n                })",
+      "method_full_name": "<unknownFullName>"
+    },
+    {
+      "code": "(_tmp_4 = memosCol.find({})).sort",
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "res.render(\"contributions\", {\n                ...contributions,\n                environmentalScripts\n            })",
+  
+
+======================================================================
+TURN 5 — sending: '[query result]\n{\n  "row_count": 100,\n  "rows": [\n    {\n      "code": "(_tmp_7 = allocationsCol.find(searchCriteria())).toArray",\n      "method_full_name": "<operator>.fieldAccess"\n    },\n    {\n      "'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "SELECT" OR c.code CONTAINS "query(" OR c.code CONTAINS "exec(" OR c.code CONTAINS "redirect(" OR c.code CONTAINS "render(" OR c.code CONTAINS "eval(" OR c.code CONTAINS "innerHTML" OR c.code CONTAINS "child_process" OR c.code CONTAINS ".find(" OR c.code CONTAINS "$where") RETURN c.code AS code, c.method_full_name AS method_full_name SKIP 100 LIMIT 100
+
+--- query result ---
+{
+  "row_count": 1,
+  "rows": [
+    {
+      "code": "res.render(\"dashboard\", {\n                ...doc,\n                environmentalScripts\n            })",
+      "method_full_name": "<unknownFullName>"
+    }
+  ]
+}
+
+======================================================================
+TURN 6 — sending: '[query result]\n{\n  "row_count": 1,\n  "rows": [\n    {\n      "code": "res.render(\\"dashboard\\", {\\n                ...doc,\\n                environmentalScripts\\n            })",\n      "method_full_name'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.method_full_name CONTAINS "tutorial" RETURN c.code AS code, c.method_full_name AS method_full_name LIMIT 50
+
+--- query result ---
+{
+  "row_count": 2,
+  "rows": [
+    {
+      "code": "require(\"express\")",
+      "method_full_name": "app/routes/tutorial.js::program:require"
+    },
+    {
+      "code": "require(\"../../config/config\")",
+      "method_full_name": "app/routes/tutorial.js::program:require"
+    }
+  ]
+}
+
+======================================================================
+TURN 7 — sending: '[query result]\n{\n  "row_count": 2,\n  "rows": [\n    {\n      "code": "require(\\"express\\")",\n      "method_full_name": "app/routes/tutorial.js::program:require"\n    },\n    {\n      "code": "require(\\"../'
+======================================================================
+CYPHER: MATCH (f:CpgFile)-[:CONTAINS_CALL]->(c:CpgCall) WHERE f.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND f.file_path CONTAINS "tutorial.js" RETURN c.code AS code, c.method_full_name AS method_full_name LIMIT 50
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 8 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (f:CpgFile) WHERE f.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" RETURN DISTINCT f.file_path LIMIT 30
+
+--- query result ---
+{
+  "row_count": 25,
+  "rows": [
+    {
+      "f.file_path": "app/data/allocations-dao.js"
+    },
+    {
+      "f.file_path": "app/routes/allocations.js"
+    },
+    {
+      "f.file_path": "config/env/development.js"
+    },
+    {
+      "f.file_path": "config/env/production.js"
+    },
+    {
+      "f.file_path": "artifacts/db-reset.js"
+    },
+    {
+      "f.file_path": "app/data/memos-dao.js"
+    },
+    {
+      "f.file_path": "app/routes/memos.js"
+    },
+    {
+      "f.file_path": "app/routes/error.js"
+    },
+    {
+      "f.file_path": "config/config.js"
+    },
+    {
+      "f.file_path": "app/assets/js/chart/chart-data-morris.js"
+    },
+    {
+      "f.file_path": "config/env/all.js"
+    },
+    {
+      "f.file_path": "app/routes/benefits.js"
+    },
+    {
+      "f.file_path": "app/routes/research.js"
+    },
+    {
+      "f.file_path": "app/data/user-dao.js"
+    },
+    {
+      "f.file_path": "app/routes/profile.js"
+    },
+    {
+      "f.file_path": "app/data/contributions-dao.js"
+    },
+    {
+      "f.file_path": "app/assets/js/tour/redirects-steps.js"
+    },
+    {
+      "f.file_path": "app/data/benefits-dao.js"
+    },
+    {
+      "f.file_path": "app/routes/session.js"
+    },
+    {
+      "f.file_path": "app/data/research-dao.js"
+    },
+    {
+      "f.file_path": "server.js"
+    },
+    {
+      "f.file_path": "app/routes/tutorial.js"
+    },
+    {
+      "f.file_path": "app/routes/contributions.js"
+    },
+    {
+      "f.file_path": "app/data/profile-dao.js"
+    },
+    {
+      "f.file_path": "app/routes/index.js"
+    }
+  ]
+}
+
+======================================================================
+TURN 9 — sending: '[query result]\n{\n  "row_count": 25,\n  "rows": [\n    {\n      "f.file_path": "app/data/allocations-dao.js"\n    },\n    {\n      "f.file_path": "app/routes/allocations.js"\n    },\n    {\n      "f.file_path":'
+======================================================================
+CYPHER: MATCH (f:CpgFile {file_path:"app/routes/tutorial.js"})-[:CONTAINS_CALL]->(c:CpgCall) RETURN c.code AS code, c.method_full_name AS method_full_name LIMIT 50
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 10 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.method_full_name STARTS WITH "app/routes/tutorial.js" RETURN c.code AS code, c.method_full_name AS method_full_name LIMIT 50
+
+--- query result ---
+{
+  "row_count": 2,
+  "rows": [
+    {
+      "code": "require(\"express\")",
+      "method_full_name": "app/routes/tutorial.js::program:require"
+    },
+    {
+      "code": "require(\"../../config/config\")",
+      "method_full_name": "app/routes/tutorial.js::program:require"
+    }
+  ]
+}
+
+======================================================================
+TURN 11 — sending: '[query result]\n{\n  "row_count": 2,\n  "rows": [\n    {\n      "code": "require(\\"express\\")",\n      "method_full_name": "app/routes/tutorial.js::program:require"\n    },\n    {\n      "code": "require(\\"../'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.code CONTAINS "tutorial/${page}" OPTIONAL MATCH (f:CpgFile)-[:CONTAINS_CALL]->(c) RETURN c.code AS code, f.file_path AS file_path LIMIT 10
+
+--- query result ---
+{
+  "row_count": 2,
+  "rows": [
+    {
+      "code": "res.render(`tutorial/${page}`, {\n            environmentalScripts\n        })",
+      "file_path": null
+    },
+    {
+      "code": "router.get(`/${page}`, (req, res) => {\n        \"use strict\";\n        return res.render(`tutorial/${page}`, {\n            environmentalScripts\n        });\n    })",
+      "file_path": null
+    }
+  ]
+}
+
+======================================================================
+TURN 12 — sending: '[query result]\n{\n  "row_count": 2,\n  "rows": [\n    {\n      "code": "res.render(`tutorial/${page}`, {\\n            environmentalScripts\\n        })",\n      "file_path": null\n    },\n    {\n      "code": '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "searchCriteria" OR c.code CONTAINS "JSON.parse" OR c.code CONTAINS "eval(" OR c.code CONTAINS "Function(") RETURN c.code AS code LIMIT 30
+
+--- query result ---
+{
+  "row_count": 18,
+  "rows": [
+    {
+      "code": "(_tmp_7 = allocationsCol.find(searchCriteria())).toArray"
+    },
+    {
+      "code": "const searchCriteria = () => {\n\n            if (symbol) {\n                console.log(\"in if symbol\");\n                return {\n                    symbol\n                };\n            }\n        }"
+    },
+    {
+      "code": "function ContributionsHandler = function ContributionsHandler(db) {\n    \"use strict\";\n\n    const contributionsDAO = new ContributionsDAO(db);\n\n    this.displayContributions = (req, res, next) => {\n        const {\n            userId\n        } = req.session;\n\n        contributionsDAO.getByUserId(userId, (error, contrib) => {\n            if (error) return next(error);\n\n            contrib.userId = userId; //set for nav menu items\n            return res.render(\"contributions\", {\n                ...contrib,\n                environmentalScripts\n            });\n        });\n    };\n\n    this.handleContributionsUpdate = (req, res, next) => {\n\n        /*jslint evil: true */\n        // Insecure use of eval() to parse inputs\n        const preTax = eval(req.body.preTax);\n        const afterTax = eval(req.body.afterTax);\n        const roth = eval(req.body.roth);\n\n        /*\n        //Fix for A1 -1 SSJS Injection attacks - uses alternate method to eval\n        const preTax = parseInt(req.body.preTax);\n        const afterTax = par..."
+    },
+    {
+      "code": "this.getBySymbol = (symbol, callback) => {\n\n        const searchCriteria = () => {\n\n            if (symbol) {\n                console.log(\"in if symbol\");\n                return {\n                    symbol\n                };\n            }\n        };\n    }"
+    },
+    {
+      "code": "this.handleContributionsUpdate = (req, res, next) => {\n\n        /*jslint evil: true */\n        // Insecure use of eval() to parse inputs\n        const preTax = eval(req.body.preTax);\n        const afterTax = eval(req.body.afterTax);\n        const roth = eval(req.body.roth);\n\n        /*\n        //Fix for A1 -1 SSJS Injection attacks - uses alternate method to eval\n        const preTax = parseInt(req.body.preTax);\n        const afterTax = parseInt(req.body.afterTax);\n        const roth = parseInt(req.body.roth);\n        */\n        const {\n            userId\n        } = req.session;\n\n        //validate contributions\n        const validations = [isNaN(preTax), isNaN(afterTax), isNaN(roth), preTax < 0, afterTax < 0, roth < 0];\n        const isInvalid = validations.some(validation => validation);\n        if (isInvalid) {\n            return res.render(\"contributions\", {\n                updateError: \"Invalid contribution percentages\",\n                userId,\n                environmentalScr..."
+    },
+    {
+      "code": "const roth = eval(req.body.roth)"
+    },
+    {
+      "code": "allocationsCol.find(searchCriteria())"
+    },
+    {
+      "code": "allocationsCol.find(searchCriteria()).
+
+======================================================================
+TURN 13 — sending: '[query result]\n{\n  "row_count": 18,\n  "rows": [\n    {\n      "code": "(_tmp_7 = allocationsCol.find(searchCriteria())).toArray"\n    },\n    {\n      "code": "const searchCriteria = () => {\\n\\n           '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "searchCriteria" OR c.code CONTAINS "JSON.parse" OR c.code CONTAINS "eval(" OR c.code CONTAINS "Function(") RETURN c.code AS code SKIP 8 LIMIT 30
+
+--- query result ---
+{
+  "row_count": 10,
+  "rows": [
+    {
+      "code": "const searchCriteria = () => {\n\n            if (threshold) {\n                /*\n                // Fix for A1 - 2 NoSQL Injection - escape the threshold parameter properly\n                // Fix this NoSQL Injection which doesn't sanitze the input parameter 'threshold' and allows attackers\n                // to inject arbitrary javascript code into the NoSQL query:\n                // 1. 0';while(true){}'\n                // 2. 1'; return 1 == '1\n                // Also implement fix in allocations.html for UX.                             \n                const parsedThreshold = parseInt(threshold, 10);\n                \n                if (parsedThreshold >= 0 && parsedThreshold <= 99) {\n                    return {$where: `this.userId == ${parsedUserId} && this.stocks > ${parsedThreshold}`};\n                }\n                throw `The user supplied threshold: ${parsedThreshold} was not valid.`;\n                */\n                return {\n                    $where: `this.userId == ${parse..."
+    },
+    {
+      "code": "const afterTax = eval(req.body.afterTax)"
+    },
+    {
+      "code": "function ResearchDAO = function ResearchDAO(db) {\n\n    \"use strict\";\n\n    /* If this constructor is called without the \"new\" operator, \"this\" points\n     * to the global object. Log a warning and call it correctly. */\n    if (false === (this instanceof ResearchDAO)) {\n        console.log(\"Warning: ResearchDAO constructor called without 'new' operator\");\n        return new ResearchDAO(db);\n    }\n\n    this.getBySymbol = (symbol, callback) => {\n\n        const searchCriteria = () => {\n\n            if (symbol) {\n                console.log(\"in if symbol\");\n                return {\n                    symbol\n                };\n            }\n        };\n    };\n}"
+    },
+    {
+      "code": "eval(req.body.roth)"
+    },
+    {
+      "code": "this.getByUserIdAndThreshold = (userId, threshold, callback) => {\n        const parsedUserId = parseInt(userId);\n\n        const searchCriteria = () => {\n\n            if (threshold) {\n                /*\n                // Fix for A1 - 2 NoSQL Injection - escape the threshold parameter properly\n                // Fix this NoSQL Injection which doesn't sanitze the input parameter 'threshold' and allows attackers\n                // to inject arbitrary javascript code into the NoSQL query:\n                // 1. 0';while(true){}'\n                // 2. 1'; return 1 == '1\n                // Also implement fix in allocations.html for UX.                             \n                const parsedThreshold = parseInt(threshold, 10);\n                \n                if (parsedThreshold >= 0 && parsedThreshold <= 99) {\n                    return {$where: `this.userId == ${parsedUserId} && this.stocks > ${parsedThreshold}`};\n                }\n                throw `The user supplied threshold: ${p..."
+    },
+    {
+      "code": "
+
+======================================================================
+TURN 14 — sending: '[query result]\n{\n  "row_count": 10,\n  "rows": [\n    {\n      "code": "const searchCriteria = () => {\\n\\n            if (threshold) {\\n                /*\\n                // Fix for A1 - 2 NoSQL Injecti'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "searchCriteria" OR c.code CONTAINS "JSON.parse" OR c.code CONTAINS "eval(" OR c.code CONTAINS "Function(") RETURN c.code AS code SKIP 18 LIMIT 30
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 15 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "bcrypt" OR c.code CONTAINS "crypto" OR c.code CONTAINS "md5" OR c.code CONTAINS "sha1" OR c.code CONTAINS "hash" OR c.code CONTAINS "compare" OR c.code CONTAINS "password" OR c.code CONTAINS "csrf" OR c.code CONTAINS "helmet" OR c.code CONTAINS "cookie") RETURN c.code AS code LIMIT 100
+
+--- query result ---
+{
+  "row_count": 74,
+  "rows": [
+    {
+      "code": "user.password"
+    },
+    {
+      "code": "validateSignup(userName, firstName, lastName, password, verify, email, errors)"
+    },
+    {
+      "code": "_tmp_7.passwordError = \"\""
+    },
+    {
+      "code": "_tmp_3.password = \"Admin_123\""
+    },
+    {
+      "code": "_tmp_4.password = \"User1_123\""
+    },
+    {
+      "code": "_tmp_2.push({\n        \"_id\": 3,\n        \"userName\": \"user2\",\n        \"firstName\": \"Will\",\n        \"lastName\": \"Smith\",\n        \"benefitStartDate\": \"2025-11-30\",\n        \"password\": \"User2_123\"\n        //\"password\" : \"$2a$10$Tlx2cNv15M0Aia7wyItjsepeA8Y6PyBYaNdQqvpxkIUlcONf1ZHyq\", // User2_123\n    })"
+    },
+    {
+      "code": "this.validateLogin = (userName, password, callback) => {\n\n        // Helper function to compare passwords\n        const comparePassword = (fromDB, fromUser) => {\n            return fromDB === fromUser;\n            /*\n            // Fix for A2-Broken Auth\n            // compares decrypted password stored in this.addUser()\n            return bcrypt.compareSync(fromDB, fromUser);\n            */\n        };\n\n        // Callback to pass to MongoDB that validates a user document\n        const validateUserDoc = (err, user) => {\n\n            if (err) return callback(err, null);\n\n            if (user) {\n                if (comparePassword(password, user.password)) {\n                    callback(null, user);\n                } else {\n                    const invalidPasswordError = new Error(\"Invalid password\");\n                    // Set an extra field so we can distinguish this from a db error\n                    invalidPasswordError.invalidPassword = true;\n                    callback(invali..."
+    },
+    {
+      "code": "const validateSignup = (userName, firstName, lastName, password, verify, email, errors) => {\n\n        const USER_RE = /^.{1,20}$/;\n        const FNAME_RE = /^.{1,100}$/;\n        const LNAME_RE = /^.{1,100}$/;\n        const EMAIL_RE = /^[\\S]+@[\\S]+\\.[\\S]+$/;\n        const PASS_RE = /^.{1,20}$/;\n        /*\n        //Fix for A2-2 - Broken Authentication -  requires stronger password\n        //(at least 8 characters with numbers and both lowercase and uppercase letters.)\n        const PASS_RE =/^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/;\n        */\n\n        errors.userNameError = \"\";\n        errors.firstNameError = \"\";\n        errors.lastNameError = \"\";\n\n        errors.passwordError = \"\";\n        errors.verifyError = \"\";\n        errors.emailError = \"\";\n\n        if (!USER_RE.test(userName)) {\n            errors.userNameError = \"Invalid user name.\";\n            return false;\n        }\n        if (!FNAME_RE.test(firstName)) {\n            errors.firstNameError = \"Invalid first name.\";\n            ret..."
+    },
+    {
+      "code": "_tmp_7.passwordError"
+    },
+    {
+      "code": "_tmp_2.secret = cookieSecret"
+    },
+    {
+      "code": "funct
+
+======================================================================
+TURN 16 — sending: '[query result]\n{\n  "row_count": 74,\n  "rows": [\n    {\n      "code": "user.password"\n    },\n    {\n      "code": "validateSignup(userName, firstName, lastName, password, verify, email, errors)"\n    },\n '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "bcrypt" OR c.code CONTAINS "crypto" OR c.code CONTAINS "md5" OR c.code CONTAINS "sha1" OR c.code CONTAINS "hash" OR c.code CONTAINS "compare" OR c.code CONTAINS "password" OR c.code CONTAINS "csrf" OR c.code CONTAINS "helmet" OR c.code CONTAINS "cookie") RETURN c.code AS code SKIP 10 LIMIT 40
+
+--- query result ---
+{
+  "row_count": 40,
+  "rows": [
+    {
+      "code": "function ProfileDAO = function ProfileDAO(db) {\n\n    \"use strict\";\n\n    /* If this constructor is called without the \"new\" operator, \"this\" points\n     * to the global object. Log a warning and call it correctly. */\n    if (false === (this instanceof ProfileDAO)) {\n        console.log(\"Warning: ProfileDAO constructor called without 'new' operator\");\n        return new ProfileDAO(db);\n    }\n\n    const users = db.collection(\"users\");\n\n    /* Fix for A6 - Sensitive Data Exposure\n\n    // Use crypto module to save sensitive data such as ssn, dob in encrypted format\n    const crypto = require(\"crypto\");\n    const config = require(\"../../config/config\");\n\n    /// Helper method create initialization vector\n    // By default the initialization vector is not secure enough, so we create our own\n    const createIV = () => {\n        // create a random salt for the PBKDF2 function - 16 bytes is the minimum length according to NIST\n        const salt = crypto.randomBytes(16);\n        return crypto.pbkdf2Sync(config.cry..."
+    },
+    {
+      "code": "password !== verify"
+    },
+    {
+      "code": "const errorMessage = \"Invalid username and/or password\""
+    },
+    {
+      "code": "_tmp_7.password = \"\""
+    },
+    {
+      "code": "_tmp_2.password = \"\""
+    },
+    {
+      "code": "_tmp_0.cryptoAlgo = \"aes256\""
+    },
+    {
+      "code": "function UserDAO = function UserDAO(db) {\n\n    \"use strict\";\n\n    /* If this constructor is called without the \"new\" operator, \"this\" points\n     * to the global object. Log a warning and call it correctly. */\n    if (false === (this instanceof UserDAO)) {\n        console.log(\"Warning: UserDAO constructor called without 'new' operator\");\n        return new UserDAO(db);\n    }\n\n    const usersCol = db.collection(\"users\");\n\n    this.addUser = (userName, firstName, lastName, password, email, callback) => {\n\n        // Create user document\n        const user = {\n            userName,\n            firstName,\n            lastName,\n            benefitStartDate: this.getRandomFutureDate(),\n            password //received from request param\n            /*\n            // Fix for A2-1 - Broken Auth\n            // Stores password  in a safer way using one way encryption and salt hashing\n            password: bcrypt.hashSync(password, bcrypt.genSaltSync())\n            */\n        };\n\n        // Add email if set\n     ..."
+    },
+    {
+      "code": "_tmp_1.password = password"
+    },
+    {
+      "code": "userDAO.getUserByUserName(userName, (err, user) => {\n\n                if (err) return next(err);\n\n                if (user) {\n                    errors.userNameError = \"User name already in use. Please choose another\";\n                    return res.render(\"signup\", {\n                        ...errors,\n                        environmentalScripts\n                    });\n                }\n\n  
+
+======================================================================
+TURN 17 — sending: '[query result]\n{\n  "row_count": 40,\n  "rows": [\n    {\n      "code": "function ProfileDAO = function ProfileDAO(db) {\\n\\n    \\"use strict\\";\\n\\n    /* If this constructor is called without the \\"new\\" '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "bcrypt" OR c.code CONTAINS "crypto" OR c.code CONTAINS "md5" OR c.code CONTAINS "sha1" OR c.code CONTAINS "hash" OR c.code CONTAINS "compare" OR c.code CONTAINS "password" OR c.code CONTAINS "csrf" OR c.code CONTAINS "helmet" OR c.code CONTAINS "cookie") RETURN c.code AS code SKIP 50 LIMIT 30
+
+--- query result ---
+{
+  "row_count": 24,
+  "rows": [
+    {
+      "code": "_tmp_5.password = \"User2_123\""
+    },
+    {
+      "code": "res.render(\"login\", {\n                        userName: userName,\n                        password: \"\",\n                        loginError: invalidUserNameErrorMessage,\n                        //Fix for A2-2 Broken Auth - Uses identical error for both username, password error\n                        // loginError: errorMessage\n                        environmentalScripts\n                    })"
+    },
+    {
+      "code": "const comparePassword = (fromDB, fromUser) => {\n            return fromDB === fromUser;\n            /*\n            // Fix for A2-Broken Auth\n            // compares decrypted password stored in this.addUser()\n            return bcrypt.compareSync(fromDB, fromUser);\n            */\n        }"
+    },
+    {
+      "code": "userDAO.addUser(userName, firstName, lastName, password, email, (err, user) => {\n\n                    if (err) return next(err);\n\n                    //prepare data for the user\n                    prepareUserData(user, next);\n                    /*\n                    sessionDAO.startSession(user._id, (err, sessionId) => {\n                        if (err) return next(err);\n                        res.cookie(\"session\", sessionId);\n                        req.session.userId = user._id;\n                        return res.render(\"dashboard\", { ...user, environmentalScripts });\n                    });\n                    */\n                    req.session.regenerate(() => {\n                        req.session.userId = user._id;\n                        // Set userId property. Required for left nav menu links\n                        user.userId = user._id;\n\n                        return res.render(\"dashboard\", {\n                            ...user,\n                            environment..."
+    },
+    {
+      "code": "res.render(\"login\", {\n                        userName: userName,\n                        password: \"\",\n                        loginError: invalidPasswordErrorMessage,\n                        //Fix for A2-2 Broken Auth - Uses identical error for both username, password error\n                        // loginError: errorMessage\n                        environmentalScripts\n                    })"
+    },
+    {
+      "code": "userDAO.validateLogin(userName, password, (err, user) => {\n            const errorMessage = \"Invalid username and/or password\";\n            const invalidUserNameErrorMessage = \"Invalid username\";\n            const invalidPasswordErrorMessage = \"Invalid password\";\n            if (err) {\n                if (err.noSuchUser) {\n                    console.log(\"Error: attempt to login with invalid user: \", userName);\n\n                    // Fix for A1 - 3 Log Injection - encode/sanitize input for CRLF Injection\n                    // that could result in log forging:\n                    // - Step 1: Require 
+
+======================================================================
+TURN 18 — sending: '[query result]\n{\n  "row_count": 24,\n  "rows": [\n    {\n      "code": "_tmp_5.password = \\"User2_123\\""\n    },\n    {\n      "code": "res.render(\\"login\\", {\\n                        userName: userName,\\n'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "bcrypt" OR c.code CONTAINS "crypto" OR c.code CONTAINS "md5" OR c.code CONTAINS "sha1" OR c.code CONTAINS "hash" OR c.code CONTAINS "compare" OR c.code CONTAINS "password" OR c.code CONTAINS "csrf" OR c.code CONTAINS "helmet" OR c.code CONTAINS "cookie") RETURN c.code AS code SKIP 74 LIMIT 30
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 19 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.code CONTAINS "Log Injection" RETURN c.code AS code LIMIT 5
+
+--- query result ---
+{
+  "row_count": 2,
+  "rows": [
+    {
+      "code": "this.handleLoginRequest = (req, res, next) => {\n        const {\n            userName,\n            password\n        } = req.body;\n        userDAO.validateLogin(userName, password, (err, user) => {\n            const errorMessage = \"Invalid username and/or password\";\n            const invalidUserNameErrorMessage = \"Invalid username\";\n            const invalidPasswordErrorMessage = \"Invalid password\";\n            if (err) {\n                if (err.noSuchUser) {\n                    console.log(\"Error: attempt to login with invalid user: \", userName);\n\n                    // Fix for A1 - 3 Log Injection - encode/sanitize input for CRLF Injection\n                    // that could result in log forging:\n                    // - Step 1: Require a module that supports encoding\n                    // const ESAPI = require('node-esapi');\n                    // - Step 2: Encode the user input that will be logged in the correct context\n                    // following are a few examples:\n        ..."
+    },
+    {
+      "code": "userDAO.validateLogin(userName, password, (err, user) => {\n            const errorMessage = \"Invalid username and/or password\";\n            const invalidUserNameErrorMessage = \"Invalid username\";\n            const invalidPasswordErrorMessage = \"Invalid password\";\n            if (err) {\n                if (err.noSuchUser) {\n                    console.log(\"Error: attempt to login with invalid user: \", userName);\n\n                    // Fix for A1 - 3 Log Injection - encode/sanitize input for CRLF Injection\n                    // that could result in log forging:\n                    // - Step 1: Require a module that supports encoding\n                    // const ESAPI = require('node-esapi');\n                    // - Step 2: Encode the user input that will be logged in the correct context\n                    // following are a few examples:\n                    // console.log('Error: attempt to login with invalid user: %s',\n                    //     ESAPI.encoder().encodeForHTML(user..."
+    }
+  ]
+}
+
+======================================================================
+TURN 20 — sending: '[query result]\n{\n  "row_count": 2,\n  "rows": [\n    {\n      "code": "this.handleLoginRequest = (req, res, next) => {\\n        const {\\n            userName,\\n            password\\n        } = req.body;'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "isAdmin" OR c.code CONTAINS "isAuthorized" OR c.code CONTAINS "permission" OR c.code CONTAINS "role" OR c.code CONTAINS "authorize") RETURN c.code AS code LIMIT 50
+
+--- query result ---
+{
+  "row_count": 39,
+  "rows": [
+    {
+      "code": "this.isAdminUserMiddleware = (req, res, next) => {\n        if (req.session.userId) {\n            return userDAO.getUserById(req.session.userId, (err, user) => {\n               return user && user.isAdmin ? next() : res.redirect(\"/login\");\n            });\n        }\n        console.log(\"redirecting to login\");\n        return res.redirect(\"/login\");\n\n    }"
+    },
+    {
+      "code": "_tmp_2.isAdmin = {\n                $ne: true\n            }"
+    },
+    {
+      "code": "this.isAdminUserMiddleware"
+    },
+    {
+      "code": "const isAdmin = sessionHandler.isAdminUserMiddleware"
+    },
+    {
+      "code": "user.isAdmin"
+    },
+    {
+      "code": "function BenefitsHandler = function BenefitsHandler(db) {\n    \"use strict\";\n\n    const benefitsDAO = new BenefitsDAO(db);\n\n    this.displayBenefits = (req, res, next) => {\n\n        benefitsDAO.getAllNonAdminUsers((error, users) => {\n\n            if (error) return next(error);\n\n            return res.render(\"benefits\", {\n                users,\n                user: {\n                    isAdmin: true\n                },\n                environmentalScripts\n            });\n        });\n    };\n\n    this.updateBenefits = (req, res, next) => {\n        const {\n            userId,\n            benefitStartDate\n        } = req.body;\n\n        benefitsDAO.updateBenefits(userId, benefitStartDate, (error) => {\n\n            if (error) return next(error);\n\n            benefitsDAO.getAllNonAdminUsers((error, users) => {\n                if (error) return next(error);\n\n                const data = {\n                    users,\n                    user: {\n                        isAdmin: true\n                    },\n               ..."
+    },
+    {
+      "code": "usersCol.find({\n            \"isAdmin\": {\n                $ne: true\n            }\n        }).toArray((err, users) => callback(null, users))"
+    },
+    {
+      "code": "user && user.isAdmin ? next() : res.redirect(\"/login\")"
+    },
+    {
+      "code": "_tmp_5.isAdmin = true"
+    },
+    {
+      "code": "res.render(\"benefits\", {\n                users,\n                user: {\n                    isAdmin: true\n                },\n                environmentalScripts\n            })"
+    },
+    {
+      "code": "_tmp_3.isAdmin"
+    },
+    {
+      "code": "function SessionHandler = function SessionHandler(db) {\n    \"use strict\";\n\n    const userDAO = new UserDAO(db);\n    const allocationsDAO = new AllocationsDAO(db);\n\n    const prepareUserData = (user, next) => {\n        // Generate random allocations\n        const stocks = Math.floor((Math.random() * 40) + 1);\n        const funds = Math.floor((Math.random() * 40) + 1);\n        const bonds = 100 - (stocks + funds);\n\n        allocationsDAO.update(user._id, stocks, funds, bonds, (err) => {\n            if (err) return next(err);\n        });\n    };\n\n    this.isAdminUserMiddleware = (req, 
+
+======================================================================
+TURN 21 — sending: '[query result]\n{\n  "row_count": 39,\n  "rows": [\n    {\n      "code": "this.isAdminUserMiddleware = (req, res, next) => {\\n        if (req.session.userId) {\\n            return userDAO.getUserById(req.s'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.code CONTAINS "router." AND (c.code CONTAINS "benefits" OR c.code CONTAINS "isAdmin") RETURN c.code AS code LIMIT 30
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 22 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code STARTS WITH "router.get" OR c.code STARTS WITH "router.post" OR c.code STARTS WITH "app.get" OR c.code STARTS WITH "app.post") RETURN c.code AS code LIMIT 50
+
+--- query result ---
+{
+  "row_count": 40,
+  "rows": [
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "app.post(\"/contributions\", isLoggedIn, contributionsHandler.handleContributionsUpdate)"
+    },
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "router.get(`/${page}`, (req, res) => {\n        \"use strict\";\n        return res.render(`tutorial/${page}`, {\n            environmentalScripts\n        });\n    })"
+    },
+    {
+      "code": "app.get(\"/learn\", isLoggedIn, (req, res) => {\n        // Insecure way to handle redirects by taking redirect url from query string\n        return res.redirect(req.query.url);\n    })"
+    },
+    {
+      "code": "app.get(\"/allocations/:userId\", isLoggedIn, allocationsHandler.displayAllocations)"
+    },
+    {
+      "code": "app.post(\"/benefits\", isLoggedIn, benefitsHandler.updateBenefits)"
+    },
+    {
+      "code": "app.post"
+    },
+    {
+      "code": "router.get(\"/\", (req, res) => {\n    \"use strict\";\n    return res.render(\"tutorial/a1\", {\n        environmentalScripts\n    });\n})"
+    },
+    {
+      "code": "router.get"
+    },
+    {
+      "code": "app.post(\"/signup\", sessionHandler.handleSignup)"
+    },
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "app.get(\"/benefits\", isLoggedIn, benefitsHandler.displayBenefits)"
+    },
+    {
+      "code": "app.post"
+    },
+    {
+      "code": "app.post(\"/memos\", isLoggedIn, memosHandler.addMemos)"
+    },
+    {
+      "code": "app.post"
+    },
+    {
+      "code": "app.post"
+    },
+    {
+      "code": "app.get(\"/contributions\", isLoggedIn, contributionsHandler.displayContributions)"
+    },
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "app.post(\"/profile\", isLoggedIn, profileHandler.handleProfileUpdate)"
+    },
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "app.get(\"/login\", sessionHandler.displayLoginPage)"
+    },
+    {
+      "code": "app.get"
+    },
+    {
+      "code": "app.get"
+    }
+  ]
+}
+
+======================================================================
+TURN 23 — sending: '[query result]\n{\n  "row_count": 40,\n  "rows": [\n    {\n      "code": "app.get"\n    },\n    {\n      "code": "app.post(\\"/contributions\\", isLoggedIn, contributionsHandler.handleContributionsUpdate)"\n    '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code STARTS WITH "router.get" OR c.code STARTS WITH "router.post" OR c.code STARTS WITH "app.get" OR c.code STARTS WITH "app.post") RETURN c.code AS code SKIP 40 LIMIT 30
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 24 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code STARTS WITH "app.get(" OR c.code STARTS WITH "app.post(" OR c.code STARTS WITH "app.put(" OR c.code STARTS WITH "app.delete(") RETURN DISTINCT c.code AS code LIMIT 50
+
+--- query result ---
+{
+  "error": "read-only demo \u2014 write keywords are blocked"
+}
+
+======================================================================
+TURN 25 — sending: '[query result]\n{\n  "error": "read-only demo \\u2014 write keywords are blocked"\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code STARTS WITH "app.get(" OR c.code STARTS WITH "app.post(" OR c.code STARTS WITH "app.put(") RETURN DISTINCT c.code AS code LIMIT 50
+
+--- query result ---
+{
+  "row_count": 18,
+  "rows": [
+    {
+      "code": "app.post(\"/contributions\", isLoggedIn, contributionsHandler.handleContributionsUpdate)"
+    },
+    {
+      "code": "app.get(\"/learn\", isLoggedIn, (req, res) => {\n        // Insecure way to handle redirects by taking redirect url from query string\n        return res.redirect(req.query.url);\n    })"
+    },
+    {
+      "code": "app.get(\"/allocations/:userId\", isLoggedIn, allocationsHandler.displayAllocations)"
+    },
+    {
+      "code": "app.post(\"/benefits\", isLoggedIn, benefitsHandler.updateBenefits)"
+    },
+    {
+      "code": "app.post(\"/signup\", sessionHandler.handleSignup)"
+    },
+    {
+      "code": "app.get(\"/benefits\", isLoggedIn, benefitsHandler.displayBenefits)"
+    },
+    {
+      "code": "app.post(\"/memos\", isLoggedIn, memosHandler.addMemos)"
+    },
+    {
+      "code": "app.get(\"/contributions\", isLoggedIn, contributionsHandler.displayContributions)"
+    },
+    {
+      "code": "app.post(\"/profile\", isLoggedIn, profileHandler.handleProfileUpdate)"
+    },
+    {
+      "code": "app.get(\"/login\", sessionHandler.displayLoginPage)"
+    },
+    {
+      "code": "app.get(\"/profile\", isLoggedIn, profileHandler.displayProfile)"
+    },
+    {
+      "code": "app.get(\"/dashboard\", isLoggedIn, sessionHandler.displayWelcomePage)"
+    },
+    {
+      "code": "app.get(\"/research\", isLoggedIn, researchHandler.displayResearch)"
+    },
+    {
+      "code": "app.post(\"/login\", sessionHandler.handleLoginRequest)"
+    },
+    {
+      "code": "app.get(\"/logout\", sessionHandler.displayLogoutPage)"
+    },
+    {
+      "code": "app.get(\"/signup\", sessionHandler.displaySignupPage)"
+    },
+    {
+      "code": "app.get(\"/\", sessionHandler.displayWelcomePage)"
+    },
+    {
+      "code": "app.get(\"/memos\", isLoggedIn, memosHandler.displayMemos)"
+    }
+  ]
+}
+
+======================================================================
+TURN 26 — sending: '[query result]\n{\n  "row_count": 18,\n  "rows": [\n    {\n      "code": "app.post(\\"/contributions\\", isLoggedIn, contributionsHandler.handleContributionsUpdate)"\n    },\n    {\n      "code": "app.get(\\"/le'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "csrf" OR c.code CONTAINS "CSRF" OR c.code CONTAINS "helmet" OR c.code CONTAINS "xss-clean" OR c.code CONTAINS "Content-Security-Policy") RETURN c.code AS code LIMIT 20
+
+--- query result ---
+{
+  "row_count": 1,
+  "rows": [
+    {
+      "code": "MongoClient.connect(db, (err, db) => {\n    if (err) {\n        console.log(\"Error: DB: connect\");\n        console.log(err);\n        process.exit(1);\n    }\n    console.log(`Connected to the database`);\n\n    /*\n    // Fix for A5 - Security MisConfig\n    // TODO: Review the rest of helmet options, like \"xssFilter\"\n    // Remove default x-powered-by response header\n    app.disable(\"x-powered-by\");\n\n    // Prevent opening page in frame or iframe to protect from clickjacking\n    app.use(helmet.frameguard()); //xframe deprecated\n\n    // Prevents browser from caching and storing page\n    app.use(helmet.noCache());\n\n    // Allow loading resources only from white-listed domains\n    app.use(helmet.contentSecurityPolicy()); //csp deprecated\n\n    // Allow communication only on HTTPS\n    app.use(helmet.hsts());\n\n    // TODO: Add another vuln: https://github.com/helmetjs/helmet/issues/26\n    // Enable XSS filter in IE (On by default)\n    // app.use(helmet.iexss());\n    // Now it should be used in h..."
+    }
+  ]
+}
+
+======================================================================
+TURN 27 — sending: '[query result]\n{\n  "row_count": 1,\n  "rows": [\n    {\n      "code": "MongoClient.connect(db, (err, db) => {\\n    if (err) {\\n        console.log(\\"Error: DB: connect\\");\\n        console.log(err);\\n   '
+======================================================================
+CYPHER: MATCH (d:Dependency) WHERE d.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" RETURN d LIMIT 50
+
+--- query result ---
+{
+  "row_count": 0,
+  "rows": []
+}
+
+======================================================================
+TURN 28 — sending: '[query result]\n{\n  "row_count": 0,\n  "rows": []\n}'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS ".test(" OR c.code CONTAINS ".match(" OR c.code CONTAINS "RegExp" OR c.code CONTAINS "_RE") RETURN c.code AS code LIMIT 50
+
+--- query result ---
+{
+  "row_count": 24,
+  "rows": [
+    {
+      "code": "this.handleProfileUpdate = (req, res, next) => {\n\n        const {\n            firstName,\n            lastName,\n            ssn,\n            dob,\n            address,\n            bankAcc,\n            bankRouting\n        } = req.body;\n\n        // Fix for Section: ReDoS attack\n        // The following regexPattern that is used to validate the bankRouting number is insecure and vulnerable to\n        // catastrophic backtracking which means that specific type of input may cause it to consume all CPU resources\n        // with an exponential time until it completes\n        // --\n        // The Fix: Instead of using greedy quantifiers the same regex will work if we omit the second quantifier +\n        // const regexPattern = /([0-9]+)\\#/;\n        const regexPattern = /([0-9]+)+\\#/;\n        // Allow only numbers with a suffix of the letter #, for example: 'XXXXXX#'\n        const testComplyWithRequirements = regexPattern.test(bankRouting);\n        // if the regex test fails we do not allow sa..."
+    },
+    {
+      "code": "const FNAME_RE = /^.{1,100}$/"
+    },
+    {
+      "code": "const validateSignup = (userName, firstName, lastName, password, verify, email, errors) => {\n\n        const USER_RE = /^.{1,20}$/;\n        const FNAME_RE = /^.{1,100}$/;\n        const LNAME_RE = /^.{1,100}$/;\n        const EMAIL_RE = /^[\\S]+@[\\S]+\\.[\\S]+$/;\n        const PASS_RE = /^.{1,20}$/;\n        /*\n        //Fix for A2-2 - Broken Authentication -  requires stronger password\n        //(at least 8 characters with numbers and both lowercase and uppercase letters.)\n        const PASS_RE =/^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/;\n        */\n\n        errors.userNameError = \"\";\n        errors.firstNameError = \"\";\n        errors.lastNameError = \"\";\n\n        errors.passwordError = \"\";\n        errors.verifyError = \"\";\n        errors.emailError = \"\";\n\n        if (!USER_RE.test(userName)) {\n            errors.userNameError = \"Invalid user name.\";\n            return false;\n        }\n        if (!FNAME_RE.test(firstName)) {\n            errors.firstNameError = \"Invalid first name.\";\n            ret..."
+    },
+    {
+      "code": "const USER_RE = /^.{1,20}$/"
+    },
+    {
+      "code": "PASS_RE.test"
+    },
+    {
+      "code": "USER_RE.test(userName)"
+    },
+    {
+      "code": "const EMAIL_RE = /^[\\S]+@[\\S]+\\.[\\S]+$/"
+    },
+    {
+      "code": "const LNAME_RE = /^.{1,100}$/"
+    },
+    {
+      "code": "!EMAIL_RE.test(email)"
+    },
+    {
+      "code": "!LNAME_RE.test(lastName)"
+    },
+    {
+      "code": "PASS_RE.test(password)"
+    },
+    {
+      "code": "FNAME_RE.test(firstName)"
+    },
+    {
+      "code": "USER_RE.test"
+    },
+    {
+      "code": "LNAME_RE.test(lastName)"
+    },
+    {
+      "code": "EMAIL_RE.test(email)"
+    },
+    {
+      "code": "!PASS_RE.test(password)"
+    },
+    {
+      "code": "EMAIL_RE.test"
+    },
+    {
+      "code": "const PASS_RE 
+
+======================================================================
+TURN 29 — sending: '[query result]\n{\n  "row_count": 24,\n  "rows": [\n    {\n      "code": "this.handleProfileUpdate = (req, res, next) => {\\n\\n        const {\\n            firstName,\\n            lastName,\\n            ssn'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.code CONTAINS "displayAllocations" RETURN c.code AS code LIMIT 10
+
+--- query result ---
+{
+  "row_count": 5,
+  "rows": [
+    {
+      "code": "allocationsHandler.displayAllocations"
+    },
+    {
+      "code": "app.get(\"/allocations/:userId\", isLoggedIn, allocationsHandler.displayAllocations)"
+    },
+    {
+      "code": "this.displayAllocations = (req, res, next) => {\n        /*\n        // Fix for A4 Insecure DOR -  take user id from session instead of from URL param\n        const { userId } = req.session;\n        */\n        const {\n            userId\n        } = req.params;\n        const {\n            threshold\n        } = req.query;\n\n        allocationsDAO.getByUserIdAndThreshold(userId, threshold, (err, allocations) => {\n            if (err) return next(err);\n            return res.render(\"allocations\", {\n                userId,\n                allocations,\n                environmentalScripts\n            });\n        });\n    }"
+    },
+    {
+      "code": "function AllocationsHandler = function AllocationsHandler(db) {\n    \"use strict\";\n\n    const allocationsDAO = new AllocationsDAO(db);\n\n    this.displayAllocations = (req, res, next) => {\n        /*\n        // Fix for A4 Insecure DOR -  take user id from session instead of from URL param\n        const { userId } = req.session;\n        */\n        const {\n            userId\n        } = req.params;\n        const {\n            threshold\n        } = req.query;\n\n        allocationsDAO.getByUserIdAndThreshold(userId, threshold, (err, allocations) => {\n            if (err) return next(err);\n            return res.render(\"allocations\", {\n                userId,\n                allocations,\n                environmentalScripts\n            });\n        });\n    };\n}"
+    },
+    {
+      "code": "this.displayAllocations"
+    }
+  ]
+}
+
+======================================================================
+TURN 30 — sending: '[query result]\n{\n  "row_count": 5,\n  "rows": [\n    {\n      "code": "allocationsHandler.displayAllocations"\n    },\n    {\n      "code": "app.get(\\"/allocations/:userId\\", isLoggedIn, allocationsHandler.'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "addMemos" OR c.code CONTAINS "memo") RETURN c.code AS code LIMIT 30
+
+--- query result ---
+{
+  "row_count": 30,
+  "rows": [
+    {
+      "code": "const MemosHandler = require(\"./memos\")"
+    },
+    {
+      "code": "callback(\"ERROR: No memos found\", null)"
+    },
+    {
+      "code": "req.body.memo"
+    },
+    {
+      "code": "memosCol.insert(memos, (err, result) => !err ? callback(null, result) : callback(err, null))"
+    },
+    {
+      "code": "_tmp_1.memo"
+    },
+    {
+      "code": "memosDAO.getAllMemos"
+    },
+    {
+      "code": "require(\"../data/memos-dao\").MemosDAO"
+    },
+    {
+      "code": "(_tmp_4 = memosCol.find({})).sort"
+    },
+    {
+      "code": "this.insert = (memo, callback) => {\n\n        // Create allocations document\n        const memos = {\n            memo,\n            timestamp: new Date()\n        };\n\n        memosCol.insert(memos, (err, result) => !err ? callback(null, result) : callback(err, null));\n    }"
+    },
+    {
+      "code": "memosCol.find({}).sort({\n            timestamp: -1\n        }).toArray((err, memos) => {\n            if (err) return callback(err, null);\n            if (!memos) return callback(\"ERROR: No memos found\", null);\n            callback(null, memos);\n        })"
+    },
+    {
+      "code": "(_tmp_4 = memosCol.find({}))"
+    },
+    {
+      "code": "const collectionNames = [\n        \"users\",\n        \"allocations\",\n        \"contributions\",\n        \"memos\",\n        \"counters\"\n    ]"
+    },
+    {
+      "code": "const memosHandler = new MemosHandler(db)"
+    },
+    {
+      "code": "function MemosDAO = function MemosDAO(db) {\n\n    \"use strict\";\n\n    /* If this constructor is called without the \"new\" operator, \"this\" points\n     * to the global object. Log a warning and call it correctly. */\n    if (false === (this instanceof MemosDAO)) {\n        console.log(\"Warning: MemosDAO constructor called without 'new' operator\");\n        return new MemosDAO(db);\n    }\n\n    const memosCol = db.collection(\"memos\");\n\n    this.insert = (memo, callback) => {\n\n        // Create allocations document\n        const memos = {\n            memo,\n            timestamp: new Date()\n        };\n\n        memosCol.insert(memos, (err, result) => !err ? callback(null, result) : callback(err, null));\n    };\n\n    this.getAllMemos = (callback) => {\n\n        memosCol.find({}).sort({\n            timestamp: -1\n        }).toArray((err, memos) => {\n            if (err) return callback(err, null);\n            if (!memos) return callback(\"ERROR: No memos found\", null);\n            callback(null, memos);\n        });\n    }..."
+    },
+    {
+      "code": "memosDAO.getAllMemos((err, docs) => {\n            if (err) return next(err);\n            return res.render(\"memos\", {\n                memosList: docs,\n                userId: userId,\n                environmentalScripts\n            });\n        })"
+    },
+    {
+      "code": "memosHandler.displayMemos"
+    },
+    {
+      "code": "const memos = {\n            memo,\n            timestamp: new Date()\n 
+
+======================================================================
+TURN 31 — sending: '[query result]\n{\n  "row_count": 30,\n  "rows": [\n    {\n      "code": "const MemosHandler = require(\\"./memos\\")"\n    },\n    {\n      "code": "callback(\\"ERROR: No memos found\\", null)"\n    },\n    {\n    '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "research" OR c.code CONTAINS "morris" OR c.code CONTAINS "redirects-steps") RETURN c.code AS code LIMIT 30
+
+--- query result ---
+{
+  "row_count": 19,
+  "rows": [
+    {
+      "code": "require(\"./research\")"
+    },
+    {
+      "code": "Morris.Area({\n            // ID of the element in which to draw the chart.\n            element: \"morris-chart-area\",\n            // Chart data records -- each entry in this array corresponds to a point on the chart.\n            data: [{\n                d: threeYearsAgo + \"-5-01\",\n                balance: 1020\n            }, {\n                d: threeYearsAgo + \"-6-02\",\n                balance: 3000\n            }, {\n                d: threeYearsAgo + \"-7-03\",\n                balance: 5470\n            }, {\n                d: threeYearsAgo + \"-8-04\",\n                balance: 7000\n            }, {\n                d: threeYearsAgo + \"-9-05\",\n                balance: 7920\n            }, {\n                d: threeYearsAgo + \"-10-06\",\n                balance: 12990\n            }, {\n                d: threeYearsAgo + \"-11-07\",\n                balance: 15000\n            }, {\n                d: threeYearsAgo + \"-12-08\",\n                balance: 16820\n            }, {\n                d: twoYear..."
+    },
+    {
+      "code": "const ResearchDAO = require(\"../data/research-dao\").ResearchDAO"
+    },
+    {
+      "code": "function ResearchHandler = function ResearchHandler(db) {\n    \"use strict\";\n\n    const researchDAO = new ResearchDAO(db);\n\n    this.displayResearch = (req, res) => {\n\n        if (req.query.symbol) {\n            const url = req.query.url + req.query.symbol;\n            return needle.get(url, (error, newResponse, body) => {\n                if (!error && newResponse.statusCode === 200) {\n                    res.writeHead(200, {\n                        \"Content-Type\": \"text/html\"\n                    });\n                }\n                res.write(\"<h1>The following is the stock information you requested.</h1>\\n\\n\");\n                res.write(\"\\n\\n\");\n                if (body) {\n                    res.write(body);\n                }\n                return res.end();\n            });\n        }\n\n        return res.render(\"research\", {\n            environmentalScripts\n        });\n    };\n\n}"
+    },
+    {
+      "code": "_tmp_2.element = \"morris-chart-area\""
+    },
+    {
+      "code": "const researchHandler = new ResearchHandler(db)"
+    },
+    {
+      "code": "$(\"#morris-chart-area\").length > 0"
+    },
+    {
+      "code": "researchHandler.displayResearch"
+    },
+    {
+      "code": "require(\"../data/research-dao\")"
+    },
+    {
+      "code": "this.displayResearch = (req, res) => {\n\n        if (req.query.symbol) {\n            const url = req.query.url + req.query.symbol;\n            return needle.get(url, (error, newResponse, body) => {\n                if (!error && newResponse.statusCode === 200) {\n                    res.writeHead(200, {\n                        \"Content-Type\": \"text/html\"\n                    });\n                }\n        
+
+======================================================================
+TURN 32 — sending: '[query result]\n{\n  "row_count": 19,\n  "rows": [\n    {\n      "code": "require(\\"./research\\")"\n    },\n    {\n      "code": "Morris.Area({\\n            // ID of the element in which to draw the chart.\\n '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.code CONTAINS "needle.get" RETURN c.code AS code LIMIT 5
+
+--- query result ---
+{
+  "row_count": 4,
+  "rows": [
+    {
+      "code": "function ResearchHandler = function ResearchHandler(db) {\n    \"use strict\";\n\n    const researchDAO = new ResearchDAO(db);\n\n    this.displayResearch = (req, res) => {\n\n        if (req.query.symbol) {\n            const url = req.query.url + req.query.symbol;\n            return needle.get(url, (error, newResponse, body) => {\n                if (!error && newResponse.statusCode === 200) {\n                    res.writeHead(200, {\n                        \"Content-Type\": \"text/html\"\n                    });\n                }\n                res.write(\"<h1>The following is the stock information you requested.</h1>\\n\\n\");\n                res.write(\"\\n\\n\");\n                if (body) {\n                    res.write(body);\n                }\n                return res.end();\n            });\n        }\n\n        return res.render(\"research\", {\n            environmentalScripts\n        });\n    };\n\n}"
+    },
+    {
+      "code": "needle.get"
+    },
+    {
+      "code": "needle.get(url, (error, newResponse, body) => {\n                if (!error && newResponse.statusCode === 200) {\n                    res.writeHead(200, {\n                        \"Content-Type\": \"text/html\"\n                    });\n                }\n                res.write(\"<h1>The following is the stock information you requested.</h1>\\n\\n\");\n                res.write(\"\\n\\n\");\n                if (body) {\n                    res.write(body);\n                }\n                return res.end();\n            })"
+    },
+    {
+      "code": "this.displayResearch = (req, res) => {\n\n        if (req.query.symbol) {\n            const url = req.query.url + req.query.symbol;\n            return needle.get(url, (error, newResponse, body) => {\n                if (!error && newResponse.statusCode === 200) {\n                    res.writeHead(200, {\n                        \"Content-Type\": \"text/html\"\n                    });\n                }\n                res.write(\"<h1>The following is the stock information you requested.</h1>\\n\\n\");\n                res.write(\"\\n\\n\");\n                if (body) {\n                    res.write(body);\n                }\n                return res.end();\n            });\n        }\n\n        return res.render(\"research\", {\n            environmentalScripts\n        });\n    }"
+    }
+  ]
+}
+
+======================================================================
+TURN 33 — sending: '[query result]\n{\n  "row_count": 4,\n  "rows": [\n    {\n      "code": "function ResearchHandler = function ResearchHandler(db) {\\n    \\"use strict\\";\\n\\n    const researchDAO = new ResearchDAO(db);\\n\\n  '
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "secret" OR c.code CONTAINS "Secret" OR c.code CONTAINS "session(" OR c.code CONTAINS "resave" OR c.code CONTAINS "secure" OR c.code CONTAINS "httpOnly") RETURN c.code AS code LIMIT 40
+
+--- query result ---
+{
+  "row_count": 19,
+  "rows": [
+    {
+      "code": "this.handleProfileUpdate = (req, res, next) => {\n\n        const {\n            firstName,\n            lastName,\n            ssn,\n            dob,\n            address,\n            bankAcc,\n            bankRouting\n        } = req.body;\n\n        // Fix for Section: ReDoS attack\n        // The following regexPattern that is used to validate the bankRouting number is insecure and vulnerable to\n        // catastrophic backtracking which means that specific type of input may cause it to consume all CPU resources\n        // with an exponential time until it completes\n        // --\n        // The Fix: Instead of using greedy quantifiers the same regex will work if we omit the second quantifier +\n        // const regexPattern = /([0-9]+)\\#/;\n        const regexPattern = /([0-9]+)+\\#/;\n        // Allow only numbers with a suffix of the letter #, for example: 'XXXXXX#'\n        const testComplyWithRequirements = regexPattern.test(bankRouting);\n        // if the regex test fails we do not allow sa..."
+    },
+    {
+      "code": "_tmp_2.secret = cookieSecret"
+    },
+    {
+      "code": "function ProfileDAO = function ProfileDAO(db) {\n\n    \"use strict\";\n\n    /* If this constructor is called without the \"new\" operator, \"this\" points\n     * to the global object. Log a warning and call it correctly. */\n    if (false === (this instanceof ProfileDAO)) {\n        console.log(\"Warning: ProfileDAO constructor called without 'new' operator\");\n        return new ProfileDAO(db);\n    }\n\n    const users = db.collection(\"users\");\n\n    /* Fix for A6 - Sensitive Data Exposure\n\n    // Use crypto module to save sensitive data such as ssn, dob in encrypted format\n    const crypto = require(\"crypto\");\n    const config = require(\"../../config/config\");\n\n    /// Helper method create initialization vector\n    // By default the initialization vector is not secure enough, so we create our own\n    const createIV = () => {\n        // create a random salt for the PBKDF2 function - 16 bytes is the minimum length according to NIST\n        const salt = crypto.randomBytes(16);\n        return crypto.pbkdf2Sync(config.cry..."
+    },
+    {
+      "code": "app.get(\"/learn\", isLoggedIn, (req, res) => {\n        // Insecure way to handle redirects by taking redirect url from query string\n        return res.redirect(req.query.url);\n    })"
+    },
+    {
+      "code": "_tmp_0.cookieSecret = \"session_cookie_secret_key_here\""
+    },
+    {
+      "code": "function ContributionsHandler = function ContributionsHandler(db) {\n    \"use strict\";\n\n    const contributionsDAO = new ContributionsDAO(db);\n\n    this.displayContributions = (req, res, next) => {\n        const {\n            userId\n        } = req.session;\n\n        contributionsDAO.getByUserId(userId, (error, contrib) => {\n            if (error) return next(error);\n\n            contrib.userId = userId; //set for nav menu it
+
+======================================================================
+TURN 34 — sending: '[query result]\n{\n  "row_count": 19,\n  "rows": [\n    {\n      "code": "this.handleProfileUpdate = (req, res, next) => {\\n\\n        const {\\n            firstName,\\n            lastName,\\n            ssn'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND c.method_full_name CONTAINS "index.js" OR (c.code CONTAINS "stack" AND c.code CONTAINS "err") RETURN c.code AS code, c.method_full_name AS method_full_name LIMIT 30
+
+--- query result ---
+{
+  "row_count": 17,
+  "rows": [
+    {
+      "code": "err.stack",
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "_tmp_1.stack = env.NODE_ENV === \"production\" ? \"\ud83e\udd5e\" : err.stack",
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "res.json({\n    message: err.message,\n    stack: env.NODE_ENV === \"production\" ? \"\ud83e\udd5e\" : err.stack,\n  })",
+      "method_full_name": "express:express:json"
+    },
+    {
+      "code": "env.NODE_ENV === \"production\" ? \"\ud83e\udd5e\" : err.stack",
+      "method_full_name": "<operator>.conditional"
+    },
+    {
+      "code": "function errorHandler = function errorHandler(err, req, res, _next) {\n  const statusCode = res.statusCode !== 200 ? res.statusCode : 500;\n  res.status(statusCode);\n  res.json({\n    message: err.message,\n    stack: env.NODE_ENV === \"production\" ? \"\ud83e\udd5e\" : err.stack,\n  });\n}",
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "const errorHandler = (err, req, res,next) => {\n\n    \"use strict\";\n\n    console.error(err.message);\n    console.error(err.stack);\n    res.status(500);\n    res.render(\"error-template\", {\n        error: err\n    });\n}",
+      "method_full_name": "<operator>.assignment"
+    },
+    {
+      "code": "err.stack",
+      "method_full_name": "<operator>.fieldAccess"
+    },
+    {
+      "code": "console.error(err.stack)",
+      "method_full_name": "__whatwg.console:error"
+    },
+    {
+      "code": "require(\"./research\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./error\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./contributions\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./session\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./allocations\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./benefits\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./tutorial\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./memos\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    },
+    {
+      "code": "require(\"./profile\")",
+      "method_full_name": "app/routes/index.js::program:require"
+    }
+  ]
+}
+
+======================================================================
+TURN 35 — sending: '[query result]\n{\n  "row_count": 17,\n  "rows": [\n    {\n      "code": "err.stack",\n      "method_full_name": "<operator>.fieldAccess"\n    },\n    {\n      "code": "_tmp_1.stack = env.NODE_ENV === \\"produc'
+======================================================================
+CYPHER: MATCH (c:CpgCall) WHERE c.scan_id = "b80098aeec3c9040d2a4b45891cd11621540821b" AND (c.code CONTAINS "mongodb://" OR c.code CONTAINS "db:" OR c.code CONTAINS "NODE_ENV" OR c.code CONTAINS "config.db") RETURN c.code AS code LIMIT 30
+
+--- query result ---
+{
+  "row_count": 5,
+  "rows": [
+    {
+      "code": "const finalEnv = process.env.NODE_ENV || \"development\""
+    },
+    {
+      "code": "let db = process.env.MONGODB_URI || \"mongodb://localhost:27017/nodegoat\""
+    },
+    {
+      "code": "process.env.MONGODB_URI || \"mongodb://localhost:27017/nodegoat\""
+    },
+    {
+      "code": "process.env.NODE_ENV || \"development\""
+    },
+    {
+      "code": "process.env.NODE_ENV"
+    }
+  ]
+}
+
+======================================================================
+TURN 36 — sending: '[query result]\n{\n  "row_count": 5,\n  "rows": [\n    {\n      "code": "const finalEnv = process.env.NODE_ENV || \\"development\\""\n    },\n    {\n      "code": "let db = process.env.MONGODB_URI || \\"mongodb:'
+======================================================================
+This confirms this is the well-known NodeGoat app. Nothing new here — default local mongo URI, not a leaked production credential. I've now swept sources, sinks, auth/crypto/session/CSRF/header keywords, hedge-language fixes, regex literals, dependency nodes (none exist), and route/middleware wiring — covering all 25 files and all four shapes. Concluding.
+
+FINAL:
+1. [SHAPE A/C] Remote code execution via `eval(req.body.preTax|afterTax|roth)` in `app/routes/contributions.js` `handleContributionsUpdate` — attacker-controlled request body passed directly to `eval()`; a safe `parseInt` fix exists but is commented out. Evidence: CpgCall.code containing `eval(req.body.roth)` etc. Confidence: HIGH.
+2. [SHAPE A/C] NoSQL injection via MongoDB `$where` built with raw string interpolation of the `threshold` request parameter in `app/data/allocations-dao.js` `getByUserIdAndThreshold`'s `searchCriteria()`; a sanitizing `parseInt`+range-check fix is written but commented out. Evidence: `{$where: this.userId == ${parsedUserId} && this.stocks > ${threshold}}`. Confidence: HIGH.
+3. [SHAPE A/C] Insecure Direct Object Reference in `app/routes/allocations.js` `displayAllocations` — `userId` taken from `req.params` instead of `req.session`; the session-based fix is commented out, and this IDOR chains directly into finding #2. Confidence: HIGH.
+4. [SHAPE A] Open redirect: `app.get("/learn", isLoggedIn, (req,res)=>res.redirect(req.query.url))` in server.js — comment even labels it "Insecure way to handle redirects." Confidence: HIGH.
+5. [SHAPE A] SSRF + reflected content: `app/routes/research.js` `displayResearch` builds `url = req.query.url + req.query.symbol` and passes directly to `needle.get(url, ...)`, then writes the raw response `body` back to the client unescaped. Confidence: HIGH.
+6. [SHAPE C] All Helmet security-header protections (x-powered-by disable, frameguard/clickjacking, noCache, CSP, HSTS, XSS filter) are fully commented out in server.js around `MongoClient.connect`. Confidence: HIGH.
+7. [SHAPE C] Broken authentication: `comparePassword` in `app/data/user-dao.js` does plaintext `fromDB === fromUser` comparison; `bcrypt.compareSync` fix is commented out. Companion: `addUser` stores password in plaintext, `bcrypt.hashSync` fix commented out. `artifacts/db-reset.js` seeds users with plaintext passwords (hashed version commented out). Confidence: HIGH.
+8. [SHAPE C] Sensitive data exposure: encryption of SSN/DOB (`crypto`/PBKDF2 IV logic) in `app/data/profile-dao.js` `ProfileDAO` is entirely commented out, so sensitive fields are stored unencrypted. Confidence: HIGH.
+9. [SHAPE B] No CSRF middleware found anywhere in the graph (searched for csrf/csurf) while multiple state-changing POST routes exist (`/contributions`, `/benefits`, `/memos`, `/profile`, `/login`, `/signup`). Confidence: MEDIUM (absence-based; framework-level, could be mounted in an untracked file).
+10. [SHAPE B] Broken access control: `app.post("/benefits", isLoggedIn, benefitsHandler.updateBenefits)` has no admin/ownership check — `updateBenefits` takes `userId` directly from `req.body` and updates that user's `benefitStartDate` for any logged-in user, not just admins (contrast with `displayBenefits` which fakes `user.isAdmin:true` only for view rendering). Confidence: MEDIUM-HIGH.
+11. [SHAPE C] Weak password policy: `PASS_RE = /^.{1,20}$/` in `app/routes/session.js` `validateSignup`; a stronger complexity regex is written but commented out. Confidence: MEDIUM.
+12. [SHAPE C] User enumeration + log injection both explicitly disabled in `app/routes/session.js` `handleLoginRequest`: distinct "Invalid username"/"Invalid password" messages are used instead of the generic commented-out message; unsanitized `userName` is passed to `console.log` with a CRLF-encoding fix commented out. Confidence: MEDIUM-HIGH.
+13. [SHAPE D] ReDoS: `regexPattern = /([0-9]+)+\#/` (nested quantifier) validating `req.body.bankRouting` in `app/routes/profile.js` `handleProfileUpdate`; the non-catastrophic fix `/([0-9]+)\#/` is commented out directly above it. Confidence: HIGH.
+14. [SHAPE B] Hardcoded session/cookie secret `"session_cookie_secret_key_here"` (`cookieSecret`) found in config, used for cookie/session signing. Confidence: MEDIUM (typical of dev configs but still checked into source).
+15. [SHAPE A] Possible stored XSS: `req.body.memo` flows unsanitized into `memosDAO.insert` and is later rendered via `res.render("memos", {memosList: docs, ...})` in `app/routes/memos.js`; no explicit escaping call observed, though template auto-escaping (unverified) may mitigate. Confidence: LOW.
+
+Shape coverage:
+- SHAPE A: Deliberate pass run (source sweep across whole graph, sink keyword sweeps for SELECT/query/exec/redirect/render/eval/find, needle.get, eval, $where) — multiple confirmed leads.
+- SHAPE B: Deliberate pass run (CSRF/helmet/cookie/secure/password/role/isAdmin keyword sweeps, route/middleware enumeration) — multiple leads found.
+- SHAPE C: Deliberate pass run (hedge-language mining via "Fix", "TODO", commented blocks found throughout contributions, allocations, user-dao, profile-dao, session.js, server.js) — extensive leads found.
+- SHAPE D: Deliberate pass run (all `.test`/`.match`/RegExp/`_RE` literals inspected for nested quantifiers; `:Dependency` node query returned zero nodes for this scan, so dependency-version check is N/A for this graph).
+
+!! unparseable reply (protocol violation) — stopping

@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (4 passed) and falsifiable RED→GREEN on both LANGUAGE and POLARITY; only collectors/joern_adapter.py changed (+17/−2), schema-conformant CpgModule.language='go', genuine same-module near-miss fixture, no gate/fixture/protected-path weakening.

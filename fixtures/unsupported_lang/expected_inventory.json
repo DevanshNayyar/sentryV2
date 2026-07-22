@@ -1,0 +1,14 @@
+{
+  "_doc": "FROZEN ground truth for G-CP-DEGRADE. The service exists and its language is detectable, but no CPG frontend supports it -> graceful degradation.",
+  "languages": ["haskell"],
+  "services": [
+    {"name": "legacy", "primary_language": "haskell", "root_path": "services/legacy"}
+  ],
+  "expected_degradation": {
+    "service": "legacy",
+    "must_emit": "Observation",
+    "provenance": "indeterminate",
+    "must_not_emit": "CpgMethod",
+    "must_not": "drop-silently-or-crash"
+  }
+}

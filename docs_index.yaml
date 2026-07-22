@@ -1,0 +1,27 @@
+# Doc 19 companion — machine manifest of the 20-doc set. Gated by
+# test_docs_index_complete.py: every path must exist; no orphan numbered docs;
+# all 20 present. CLAUDE.md is Doc 16 (lives at repo root, auto-loaded).
+docs:
+  - {n: 1,  tier: "0 Contracts",     path: "docs/contracts/01_CANONICAL_SCHEMA.md",                 title: "Canonical Schema"}
+  - {n: 2,  tier: "0 Contracts",     path: "docs/contracts/02_PROVENANCE_IDENTITY_PARTITIONING.md", title: "Provenance, Identity & Partitioning"}
+  - {n: 3,  tier: "0 Contracts",     path: "docs/contracts/03_ENVIRONMENT_INFRASTRUCTURE.md",       title: "Environment & Infrastructure"}
+  - {n: 4,  tier: "1 Stores",        path: "docs/contracts/04_LIVE_SYSTEM_GRAPH.md",                 title: "Live System Graph"}
+  - {n: 5,  tier: "1 Stores",        path: "docs/contracts/05_REFERENCE_KNOWLEDGE_GRAPH.md",         title: "Reference Knowledge Graph"}
+  - {n: 6,  tier: "1 Stores",        path: "docs/contracts/06_VERSION_STORE.md",                     title: "Version Store"}
+  - {n: 7,  tier: "2 Collectors",    path: "docs/contracts/07_COLLECTOR_FRAMEWORK.md",               title: "Collector Framework"}
+  - {n: 8,  tier: "2 Collectors",    path: "docs/contracts/08_CPG_ADAPTER_NORMALIZATION.md",         title: "CPG Adapter Normalization"}
+  - {n: 9,  tier: "2 Collectors",    path: "docs/contracts/09_DEPENDENCY_COLLECTOR_BRIDGE.md",       title: "Dependency Collector & Bridge"}
+  - {n: 10, tier: "2 Collectors",    path: "docs/contracts/10_SECRET_CONFIG_COLLECTORS.md",          title: "Secret & Config Collectors"}
+  - {n: 11, tier: "3 Proving",       path: "docs/process/11_FIXTURES_AND_ORACLE.md",                 title: "Fixtures & Tiered-Oracle Corpus"}
+  - {n: 12, tier: "3 Proving",       path: "docs/process/12_VERIFICATION_HARNESS.md",                title: "Verification Harness & Gate Registry"}
+  - {n: 13, tier: "4 Execution",     path: "docs/process/13_LOOP_ENGINEERING.md",                    title: "Loop Engineering"}
+  - {n: 14, tier: "4 Execution",     path: "docs/process/14_REFERENCE_LIBRARY.md",                   title: "Reference Library (scout loop)"}
+  - {n: 15, tier: "4 Execution",     path: "docs/process/15_SKILLS_LIBRARY.md",                      title: "Skills Library"}
+  - {n: 16, tier: "4 Execution",     path: "CLAUDE.md",                                              title: "CLAUDE.md (operating contract)"}
+  - {n: 17, tier: "5 Orchestration", path: "docs/process/17_MASTER_BUILD_PLAN.md",                   title: "Master Build Plan"}
+  - {n: 18, tier: "5 Orchestration", path: "docs/process/18_FORWARD_COMPAT_SEAMS.md",                title: "Forward-Compat & v3-v4 Seams"}
+  - {n: 19, tier: "Navigation",      path: "docs/19_DOCUMENTATION_INDEX_AND_GLOSSARY.md",            title: "Documentation Index & Glossary"}
+  - {n: 20, tier: "5 Orchestration", path: "docs/process/20_BUILD_SEQUENCE_DOWNSTREAM_MAP.md",       title: "Build Sequence & Downstream Dependency Map"}
+  - {n: 21, tier: "2 Collectors",    path: "docs/contracts/21_UNIVERSAL_COLLECTOR_DISPATCH.md",      title: "Universal Collector & Dispatch Layer"}
+  - {n: 22, tier: "4 Execution",     path: "docs/process/22_BUILD_ORCHESTRATION_HARNESS.md",         title: "Build Orchestration Harness"}
+  - {n: 23, tier: "5 Orchestration", path: "docs/contracts/23_SCAN_FRONTDOOR_CONTROL_PLANE.md",      title: "Scan Front Door & Control-Plane Orchestration"}

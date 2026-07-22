@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-CP-DISPATCH-MIN GREEN + falsified RED→GREEN (over-dispatch cheat); router obeys I1 presence+role (not LOC), names real Seam-A collectors, no Wall write, no gate/fixture/schema weakening (tests/ & gate_registry unchanged).

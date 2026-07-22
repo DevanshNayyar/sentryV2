@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed), RED→GREEN falsified on-disk, safe negative proven non-vacuous, zero new data / no protected-path write — reuse of the JS crypto.createHash entry is real and attributable.

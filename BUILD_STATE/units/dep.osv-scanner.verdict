@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed), both polarities falsified RED→GREEN via two independent sabotages, schema/interface-conformant (no Finding, no leaked scan_id, uid byte-identical to loader), no protected-path tamper.

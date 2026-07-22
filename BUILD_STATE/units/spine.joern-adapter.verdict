@@ -1,0 +1,2 @@
+ACCEPT
+Re-review vs corrected gate G-ADAPTER-POLARITY: the gate imports JoernCpgAdapter and drives its real normalize, and is genuinely falsifiable — it goes RED on both a known-safe fixture flip AND an adapter-code defect (drop RESOLVES_TO), each byte-exact restored to GREEN; I3/schema conformance holds (canonical-7 only, cpg_type preserved, RESOLVES_TO prov per Doc 2 §2.5); no gate/fixture/invariant weakened; full no-db gate 62 passed. The prior REJECT's coupling gap is closed.

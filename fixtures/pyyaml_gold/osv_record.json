@@ -1,0 +1,31 @@
+{
+  "_fixture_note": "Gold OSV record for the purl-native join (INV-PURL-MATCH-POS/NEG). OSV v1.6 schema shape. The reference-refresh role loads this into the reference graph as OsvVuln + AffectedRange (+ AFFECTS_RANGE, ALIASES_CVE). pyyaml 5.3.1 is in [0, 5.4) -> matches; 5.4 is the fixed boundary -> must NOT match. No CPE is needed to reach the CVE.",
+  "id": "GHSA-6757-jp84-gxfx",
+  "aliases": ["CVE-2020-14343"],
+  "summary": "Arbitrary code execution in PyYAML via full_load / load with FullLoader",
+  "details": "A vulnerability in PyYAML < 5.4 allows arbitrary code execution when untrusted YAML is parsed with yaml.load() using the default FullLoader.",
+  "published": "2021-02-09T00:00:00Z",
+  "database_specific": { "source": "ghsa", "cwe_ids": ["CWE-502", "CWE-20"] },
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "pyyaml",
+        "purl": "pkg:pypi/pyyaml"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            { "introduced": "0" },
+            { "fixed": "5.4" }
+          ]
+        }
+      ]
+    }
+  ],
+  "expected_match": {
+    "in_range": ["pkg:pypi/pyyaml@5.3.1"],
+    "out_of_range": ["pkg:pypi/pyyaml@5.4", "pkg:pypi/pyyaml@6.0"]
+  }
+}

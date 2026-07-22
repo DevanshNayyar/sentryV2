@@ -1,0 +1,222 @@
+{
+  "edges": [
+    {
+      "in": 107374182402,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771072,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182403,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771073,
+      "out_label": "CALL"
+    },
+    {
+      "in": 30064771072,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771073,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 60129542144,
+      "in_label": "FILE",
+      "label": "SOURCE_FILE",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 60129542144,
+      "in_label": "FILE",
+      "label": "SOURCE_FILE",
+      "out": 107374182401,
+      "out_label": "METHOD"
+    }
+  ],
+  "nodes": [
+    {
+      "id": 30064771072,
+      "label": "CALL",
+      "props": {
+        "CODE": "Runtime.getRuntime().gc()",
+        "COLUMN_NUMBER": 9,
+        "DISPATCH_TYPE": "DYNAMIC_DISPATCH",
+        "LINE_NUMBER": 7,
+        "METHOD_FULL_NAME": "java.lang.Runtime.gc:void()",
+        "NAME": "gc"
+      }
+    },
+    {
+      "id": 30064771073,
+      "label": "CALL",
+      "props": {
+        "CODE": "Runtime.getRuntime()",
+        "COLUMN_NUMBER": 9,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 7,
+        "METHOD_FULL_NAME": "java.lang.Runtime.getRuntime:java.lang.Runtime()",
+        "NAME": "getRuntime"
+      }
+    },
+    {
+      "id": 60129542144,
+      "label": "FILE",
+      "props": {
+        "NAME": "Handler.java"
+      }
+    },
+    {
+      "id": 60129542145,
+      "label": "FILE",
+      "props": {
+        "NAME": "<unknown>"
+      }
+    },
+    {
+      "id": 73014444032,
+      "label": "IMPORT",
+      "props": {
+        "CODE": "// Gold patched Java sample for lang.java adapter-polarity gate.\n// The handler reaches only java.lang.Runtime.gc (benign, same class, not exec).\nimport java.io.IOException",
+        "IMPORTED_AS": "IOException",
+        "IMPORTED_ENTITY": "java.io.IOException",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 107374182400,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "Handler.java",
+        "FULL_NAME": "Handler.handleRequest:void(java.lang.String)",
+        "IS_EXTERNAL": false,
+        "LINE_NUMBER": 6,
+        "NAME": "handleRequest"
+      }
+    },
+    {
+      "id": 107374182401,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "Handler.java",
+        "FULL_NAME": "Handler.<init>:void()",
+        "IS_EXTERNAL": false,
+        "LINE_NUMBER": 5,
+        "NAME": "<init>"
+      }
+    },
+    {
+      "id": 107374182402,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "java.lang.Runtime.gc:void()",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "gc"
+      }
+    },
+    {
+      "id": 107374182403,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "java.lang.Runtime.getRuntime:java.lang.Runtime()",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "getRuntime"
+      }
+    },
+    {
+      "id": 111669149696,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "this",
+        "INDEX": 0,
+        "LINE_NUMBER": 6,
+        "NAME": "this"
+      }
+    },
+    {
+      "id": 111669149697,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "String cmd",
+        "INDEX": 1,
+        "LINE_NUMBER": 6,
+        "NAME": "cmd"
+      }
+    },
+    {
+      "id": 111669149698,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "this",
+        "INDEX": 0,
+        "LINE_NUMBER": 5,
+        "NAME": "this"
+      }
+    },
+    {
+      "id": 111669149699,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p0",
+        "INDEX": 0,
+        "LINE_NUMBER": null,
+        "NAME": "p0"
+      }
+    },
+    {
+      "id": 111669149700,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p0",
+        "INDEX": 0,
+        "LINE_NUMBER": null,
+        "NAME": "p0"
+      }
+    },
+    {
+      "id": 124554051584,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": 6
+      }
+    },
+    {
+      "id": 124554051585,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": 5
+      }
+    },
+    {
+      "id": 124554051586,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051587,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    }
+  ]
+}

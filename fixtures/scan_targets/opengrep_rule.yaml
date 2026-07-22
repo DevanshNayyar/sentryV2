@@ -1,0 +1,10 @@
+rules:
+  - id: python-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: "yaml.load() with untrusted input can execute arbitrary code; use yaml.safe_load()."
+    metadata:
+      cwe: "CWE-502"
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)

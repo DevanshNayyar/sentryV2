@@ -1,0 +1,73 @@
+/* Design-system gallery (/system) — every §8 component, every state. */
+
+.sys {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-5) var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.sys-title {
+  color: var(--text-hi);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sys-sub {
+  color: var(--text-lo);
+  font-size: 0.875rem;
+  max-width: 64ch;
+}
+
+.sys-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.sys-section > h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-hi);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s-2);
+}
+
+.sys-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.sys-note {
+  font-family: var(--font-mono-stack);
+  font-size: 0.6875rem;
+  color: var(--text-lo);
+}
+
+.sys-specimen {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: var(--s-3);
+  align-items: baseline;
+  padding: var(--s-2) 0;
+  border-bottom: 1px dashed var(--line);
+}
+.sys-specimen .sp-label {
+  font-family: var(--font-mono-stack);
+  font-size: 0.6875rem;
+  color: var(--text-lo);
+}
+
+.sys-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  max-width: 460px;
+}

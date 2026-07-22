@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Neo4j local data (never commit graph data; it is re-derivable)
+infra/data/
+infra/logs/
+infra/backups/
+
+# OS / editor
+.DS_Store
+
+# Local logs / MCP server output (noise, re-derivable)
+hexstrike.log
+
+# Claude Code local settings (keep shareable .claude/agents/ trackable)
+.claude/settings.local.json
+
+# Editor/backup files
+*.bak
+
+# Local scan targets (test corpora, not product code — kept out of the tree)
+VulnerableApp-master/
+
+# Sentry UI (Next.js) — keep source, never build artifacts
+sentry-ui/node_modules/
+sentry-ui/.next/

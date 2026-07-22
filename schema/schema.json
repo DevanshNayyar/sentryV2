@@ -1,0 +1,923 @@
+{
+  "$schema_meta": {
+    "artifact": "Sentry v2 Canonical Schema",
+    "doc_ref": "Doc 1 (Tier 0 Contract)",
+    "schema_version": "2.0.0-draft.6",
+    "status": "DRAFT_FOR_REVIEW",
+    "change_log": [
+      {
+        "version": "2.0.0-draft.6",
+        "procedure": "Doc 1 Section 9 extension",
+        "authorizes": "docs/superpowers/specs/2026-07-06-java-tier2-taint-design.md Section 4 (Java Tier-2 taint capability; owner-approved 2026-07-06).",
+        "summary": "Add the Tier-2 taint dataflow edge FLOWS_TO (CpgCall->CpgCall): a normalized CpgCall->CpgCall collapse of Joern's REACHING_DEF data-dependence graph (intermediate IDENTIFIER/LITERAL/<operator>.* call nodes bypassed), carrying the target argument index (optional arg_index) the flow enters. Provenance derivation is FIXED (Doc 2 §2.5 analogue), never a model judgement: proven for an intraprocedural direct DDG projection, inferred for a cross-method stitch via RESOLVES_TO. FLOWS_TO is the backbone of the reachable_tainted_sink verdict and the v4 traversal-condition seam (Doc 18); required_for_flagship=false, crosses_wall=false. New invariant INV-FLOWS-TO gates its identity/provenance surface (maps_to tests/test_schema_flows_to.py, gate G-TAINT-SCHEMA registered before the shape is relied on). No existing label/edge/property is altered -- purely additive."
+      },
+      {
+        "version": "2.0.0-draft.5",
+        "procedure": "Doc 1 Section 9 extension",
+        "authorizes": "Doc 21 (Universal Collector & Dispatch) Section 8 seams + research brief docs/research/universal_collectors_landscape.md Sections 7-8; the MScan/Neo channel-identifier cross-service primitive; YASA/Joern unified-IR breadth+depth pattern.",
+        "summary": "Add the multi-service / container correlation SURFACE (nodes, edges, partition dimension) that the universal-collector layer writes into. New partition dimension service_id on the system graph (backward-compatible: single-service scans use a constant service_id). New system nodes Service, Endpoint, Image, and the generic Observation escape-hatch ('nothing is unstorable' without a per-repo schema mutation; Observation is NEVER proven). New system edges SERVICE_IN_IMAGE, FILE_IN_SERVICE, EXPOSES_ENDPOINT, ROUTES_TO, and the cross-service CALLS_ENDPOINT (inferred in v2, channel-id matched -> deterministically caps cross-service findings at provisional). Provenance derivation rules for the new edges are FIXED (Doc 21 Section 9), never a model judgement. SCOPE OF THIS UNIT (spine.schema-seams): shapes + constraints only. The four new invariants INV-PART-SERVICE / INV-XSERVICE-PROV / INV-XSERVICE-CAP / INV-OBS-NOPROVEN are NOT added here -- Doc 21 Section 8.4 requires a gate before an invariant lands, so they are applied by the follow-on gated unit spine.invariant-gates (which registers their gates in gate_registry.yaml first, keeping test_registry_coverage green). Graph-side proof is neo4j-marked and skipped until the dispatch layer + a polyglot multi-service fixture exist; the no-db proof is that these shapes both accept a conformant record and reject a non-conformant one through collectors/framework.py (SchemaConformanceError)."
+      },
+      {
+        "version": "2.0.0-draft.4",
+        "procedure": "Infrastructure naming correction (forced by the Neo4j engine; NOT a Doc 1 Section 9 schema-surface change -- no node label, edge type, property, identity rule, partition key, or provenance value is added or altered).",
+        "authorizes": "Doc 3 (Environment & Infrastructure). Neo4j rejects underscores in database names even when backtick-quoted, and reserves the 'system' prefix for composite-alias local names. Verified against neo4j:5.26-enterprise this session: CREATE DATABASE `sentry_system` -> 'contains illegal characters. Use simple ascii characters, numbers, dots and dashes'; CREATE ALIAS `sentry-fabric`.system -> 'Alias name system is invalid, due to the prefix system'.",
+        "summary": "Rename the four PHYSICAL databases sentry_system / sentry_reference / sentry_version / sentry_fabric -> sentry-system / sentry-reference / sentry-version / sentry-fabric (dashes), and the composite constituent aliases sentry-fabric.system / .reference -> sentry-fabric.live / .canon. The LOGICAL names (Docs 1-2 'system' / 'reference' / 'version') are unchanged; only the physical resource identifiers change. In Cypher the dashed names MUST be backtick-escaped; the cypher-shell -d flag and the driver database= arg take them bare. This establishes S0: infra provisions clean (init exit 0) and the RBAC wall is DB-enforced (narrator_user write to sentry-system is rejected as an authorization error)."
+      },
+      {
+        "version": "2.0.0-draft.3",
+        "procedure": "Doc 1 Section 9 extension",
+        "authorizes": "Design Section 5.6 / B4 (purl maps directly to NVD, OSV, and the GitHub Advisory database) + Design Section 7.2 (structured spine). Cross-referenced: OSV 93% / GHSA 87% / NVD 89% single-DB coverage, union 98%; CPE-to-purl mapping is the documented source of large-scale false negatives (Sonatype 2026).",
+        "summary": "Add the PURL-NATIVE vulnerability match for coverage (false-negative reduction). New reference nodes OsvVuln + AffectedRange; new reference edges AFFECTS_RANGE (OsvVuln->AffectedRange) and ALIASES_CVE (OsvVuln->Cve, ties OSV back to the CVE/CWE/CVSS spine); new composite edge MATCHES_PURL (Dependency->AffectedRange), the proven primary join. MATCHES_CPE reframed as the fallback: it now also allows provenance=inferred because in this architecture it requires the heuristic purl->cpe23 mapping (proven only when an authoritative cpe23 is directly declared). New both-polarity invariants INV-PURL-MATCH-POS / INV-PURL-MATCH-NEG (the latter guards the 'backported fix looks unpatched' false positive via version-range containment). Proof is neo4j-marked and skipped until the reference-refresh loader + DB exist."
+      },
+      {
+        "version": "2.0.0-draft.2",
+        "procedure": "Doc 1 Section 9 extension",
+        "authorizes": "Design Section 8.5 (an unreachable result is a deprioritization, not a guarantee of safety) + Architecture C5.5 + Part IV-B B.1 (emit IndeterminatePathFinding; never silently return no-path=safe).",
+        "summary": "Add the fail-closed verdict. New enum verdict_confidence adds value 'indeterminate'; Finding gains finding_type 'indeterminate_reachability' and optional 'indeterminate_reason'. New invariant INV-FAIL-CLOSED. Models the indeterminate verdict as a Finding variant (finding_type+confidence) rather than a distinct IndeterminatePathFinding label, so the existing pin/RBAC/partition invariants cover it unchanged; reversible if a distinct label is later preferred (Doc 18)."
+      }
+    ],
+    "conforms_to": [
+      "SENTRY_V2_DESIGN.md (Design Authority)",
+      "SENTRY_V2_ARCHITECTURE.md (System Architecture, Parts A-I)"
+    ],
+    "purpose": "Single machine-readable source of truth for every node label, relationship type, property, identity rule, partition key, and provenance value in the Sentry v2 data plane. Collectors MUST write only what is declared here. Tests MUST assert against this file. Any structure not declared here is, by definition, a schema-conformance defect unless added through the extension procedure in Doc 1 Section 9.",
+    "consumed_by": [
+      "CPG adapters (normalize vendor output to these labels before write)",
+      "Verification harness (schema-conformance gate)",
+      "All collectors",
+      "The verdict query layer (control plane, reads this schema's shapes)"
+    ]
+  },
+
+  "enums": {
+    "provenance": {
+      "values": ["proven", "declared", "inferred", "human"],
+      "description": "How a fact was established. LOAD-BEARING in the verdict (Doc 2 Section 2). Every node and every relationship MUST carry exactly one of these values. Ordering by strength (strongest first): proven > declared > inferred. 'human' is handled separately (an asserted fact, not an evidence tier).",
+      "semantics": {
+        "proven": "Established by a compiler-grade or otherwise deterministic analysis with no inference (e.g. a statically-dispatched CALL, an exact purl<->CPE identifier match).",
+        "declared": "Asserted by an authoritative artifact the target itself provides (e.g. a lockfile/SBOM manifest entry, package metadata declaring its exported modules).",
+        "inferred": "Derived by heuristic, best-effort, or non-exact analysis (e.g. a dynamically-dispatched CALL, a package->module mapping not backed by metadata, NLP-extracted reference entities).",
+        "human": "Asserted or corrected by a person (or by the model acting on a person's behalf). Carries actor/time/reason and is migrated forward across scans per Doc 2 Section 7."
+      }
+    },
+    "exposure": {
+      "values": ["exposed", "internal", "unknown"],
+      "description": "Whether an EntryPoint is reachable from outside the trust boundary. Feeds the flagship conjunction (vulnerable AND reachable AND exposed)."
+    },
+    "dependency_scope": {
+      "values": ["required", "optional", "excluded"],
+      "description": "From CycloneDX component.scope. 'optional' = dev-only; such dependencies MUST NOT raise production findings. Drives finding suppression."
+    },
+    "reference_layer": {
+      "values": ["structured_spine", "nlp_enrichment"],
+      "description": "Separates exact, error-free structured mappings (NVD/MITRE: CVE->CWE->CVSS->CPE) from NLP-extracted entities/relations. A consumer MUST be able to tell which facts are exact and which are extracted (Doc 1 Section 7, Design Section 7.2). structured_spine facts default provenance=declared; nlp_enrichment facts default provenance=inferred."
+    },
+    "cpg_dispatch": {
+      "values": ["STATIC_DISPATCH", "DYNAMIC_DISPATCH"],
+      "description": "From the underlying CPG CALL node. STATIC_DISPATCH -> the resolved-call edge is provenance=proven. DYNAMIC_DISPATCH -> provenance=inferred (Doc 1 Section 6, the dispatchType->provenance rule)."
+    },
+    "verdict_confidence": {
+      "values": ["strict", "provisional", "indeterminate"],
+      "description": "How decisively a verdict query reached its conclusion. The FAIL-CLOSED axis (Design Section 8.5, Architecture C5.5, Part IV-B B.1): a reachability analysis that cannot decide MUST surface that, never collapse to silence (silence reads as 'safe' and is the principal false-negative source). Set deterministically by the verdict query, never as a judgement call.",
+      "semantics": {
+        "strict": "Every edge on the evidence path is provenance=proven (only statically-dispatched, exactly-resolved facts). The tightest, lowest-false-positive form.",
+        "provisional": "The evidence path is real but includes at least one declared/inferred edge (e.g. a dynamically-dispatched RESOLVES_TO, an inferred EXPORTS_MODULE). A genuine path, weaker proof. Capped per Doc 2 Section 3.",
+        "indeterminate": "The query could NOT decide reachability within its bounds (unresolved dynamic dispatch into the sink's module, traversal bound/timeout, a snapped cross-service edge). Emitted as a Finding(finding_type='indeterminate_reachability') so it is triaged, NOT dropped. Replaces any code path that would have returned zero rows = safe."
+      }
+    }
+  },
+
+  "partition_keys": {
+    "system_graph": ["scan_id", "commit_sha", "service_id"],
+    "version_store": ["scan_id"],
+    "reference_graph": ["snapshot_id"],
+    "rule": "Every node and relationship in the system graph carries scan_id (and commit_sha where a commit applies). service_id disambiguates services within one scan of a monorepo/mesh (Doc 21 Section 8.1): code/service/container-layer nodes carry service_id; dependency/secret/config nodes carry it when service-scoped. One scan_id partition may hold N services. Backward-compatible: single-service scans use a constant service_id, so pre-draft.5 collectors that omit it remain valid. Every node and relationship in the reference graph carries snapshot_id. A scan reads and writes ONLY its own scan_id partition; the reference graph is read-only to scans and pinned by snapshot_id. See Doc 2 Sections 4-6 and Doc 21 Section 8.1."
+  },
+
+  "identity_strategy": {
+    "mechanism": "NEO4J_ENTERPRISE_NODE_KEY",
+    "description": "Identity is enforced at the database layer via NODE KEY constraints (composite uniqueness + mandatory existence in one declared constraint, Enterprise-only). Nodes with a natural global identity use that identity plus the partition key. Nodes without a natural identity (most CPG structural nodes) carry a deterministic 'uid' synthesized by the adapter, so re-scans are idempotent (MERGE-by-key).",
+    "natural_identity_nodes": "Dependency(purl), CpgMethod(full_name), CpgModule(import_name), Secret(fingerprint+location), ConfigItem(resource_path), Cve(cve_id), Cwe(cwe_id), Cpe(cpe23), Scan(scan_id), Snapshot(snapshot_id)",
+    "synthesized_uid_nodes": "CpgCall, CpgIdentifier, CpgLiteral, CpgParameter, CpgReturn, CpgBlock, CpgControlStructure, CpgFile, EntryPoint, Finding, Delta, RejectedCandidate",
+    "uid_formula": "uid = sha1( scan_id || '|' || cpg_type || '|' || file_path || '|' || line || '|' || column || '|' || code ). Deterministic given the same normalized source, so a re-scan of unchanged code MERGEs onto the same node. Defined precisely in Doc 2 Section 5.3.",
+    "node_key_note": "NODE KEY simultaneously guarantees (a) the key properties are present and (b) their combination is unique. This is why identity, partitioning, and key-presence are enforced together rather than as separate checks. Enterprise edition is required (Doc 3)."
+  },
+
+  "databases": {
+    "system": {
+      "purpose": "Per-scan live system graph: CPG code region + dependency/secret/config layers + findings + entry points.",
+      "lifecycle": "Rebuilt/updated per scan, partitioned by scan_id. Written only by collectors and the carry-forward migration.",
+      "writers": ["collector_role", "migration_role"]
+    },
+    "reference": {
+      "purpose": "Immutable reference knowledge graph (CVE/CWE/CPE/CVSS + NLP enrichment). Read-only canon.",
+      "lifecycle": "Built once, refreshed on its own cadence as new immutable snapshots. NEVER written by a scan.",
+      "writers": ["reference_refresh_role"]
+    },
+    "version": {
+      "purpose": "Version store: per-scan deltas, scan metadata, snapshot metadata, rejection log / regression corpus.",
+      "lifecycle": "Append-only. Written by the memory subsystem at scan end.",
+      "writers": ["memory_role"]
+    },
+    "sentry-fabric": {
+      "purpose": "Composite database (Fabric successor) that exposes the system and reference graphs as constituent aliases 'live' and 'canon' ('system' is a reserved alias prefix in Neo4j) so the dual-graph join runs as a single Cypher query.",
+      "type": "composite",
+      "aliases": ["sentry-fabric.live -> sentry-system", "sentry-fabric.canon -> sentry-reference"],
+      "write_rule": "A composite-database transaction may read from multiple constituents and write to AT MOST ONE. The verdict query (read system + read reference, write Finding to system) is within this limit. Constraints/indexes/RBAC are NOT defined on the composite; they live on the constituent databases.",
+      "writers": []
+    }
+  },
+
+  "nodes": {
+
+    "Dependency": {
+      "database": "system",
+      "layer": "dependency",
+      "description": "A third-party package declared by the target's SBOM/manifest. Keyed by purl. The left side of the flagship join.",
+      "node_key": ["scan_id", "purl"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "purl": "STRING",
+        "name": "STRING",
+        "version": "STRING",
+        "scope": "STRING (dependency_scope enum)",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {
+        "ecosystem": "STRING (pypi|npm|maven|...)",
+        "evidence_confidence": "FLOAT (0..1, from CycloneDX evidence.identity.confidence)",
+        "evidence_technique": "STRING (manifest-analysis|binary-analysis|...)"
+      },
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared", "inferred", "human"],
+      "required_for_flagship": true
+    },
+
+    "CpgModule": {
+      "database": "system",
+      "layer": "code",
+      "description": "An importable module/namespace as seen IN CODE (e.g. 'yaml'). Keyed by import_name. The bridge target: Dependency-[:EXPORTS_MODULE]->CpgModule. Without this node the flagship join returns zero rows.",
+      "node_key": ["scan_id", "import_name"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "import_name": "STRING",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {
+        "cpg_type": "STRING (original CPG node type, e.g. NAMESPACE_BLOCK)",
+        "language": "STRING"
+      },
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "declared", "inferred"],
+      "required_for_flagship": true
+    },
+
+    "CpgMethod": {
+      "database": "system",
+      "layer": "code",
+      "description": "A method/function definition. Canonical-normalized from CPG METHOD. Keyed by fully-qualified full_name (CPG provides FQNs). A vulnerable-function sink is a CpgMethod; an entry-point handler is a CpgMethod.",
+      "node_key": ["scan_id", "full_name"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "full_name": "STRING",
+        "name": "STRING",
+        "cpg_type": "STRING (= 'METHOD')",
+        "is_external": "BOOL",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {
+        "file_path": "STRING",
+        "line": "INT",
+        "signature": "STRING"
+      },
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": true
+    },
+
+    "CpgCall": {
+      "database": "system",
+      "layer": "code",
+      "description": "A call site. Canonical-normalized from CPG CALL. The resolved-call relationship (CpgCall)-[:RESOLVES_TO]->(CpgMethod) is what makes reachability traversable. dispatch drives provenance of that edge.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING (synthesized, identity_strategy.uid_formula)",
+        "cpg_type": "STRING (= 'CALL')",
+        "method_full_name": "STRING (callee FQN as seen at the call site)",
+        "dispatch": "STRING (cpg_dispatch enum)",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {
+        "file_path": "STRING",
+        "line": "INT",
+        "column": "INT",
+        "code": "STRING"
+      },
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": true
+    },
+
+    "CpgFile": {
+      "database": "system",
+      "layer": "code",
+      "description": "A source file. Canonical-normalized from CPG FILE. Indexes code back to file-system location.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "cpg_type": "STRING (= 'FILE')",
+        "file_path": "STRING",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": false
+    },
+
+    "CpgParameter": {
+      "database": "system",
+      "layer": "code",
+      "description": "A method parameter (CPG METHOD_PARAMETER_IN/OUT). Required for taint/dataflow (v2 extensible, v3-relevant). Not on the minimal flagship path.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "cpg_type": "STRING",
+        "name": "STRING",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"index": "INT"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": false
+    },
+
+    "CpgReturn": {
+      "database": "system",
+      "layer": "code",
+      "description": "A method return (CPG METHOD_RETURN). Dataflow support. Not on the minimal flagship path.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "cpg_type": "STRING",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": false
+    },
+
+    "EntryPoint": {
+      "database": "system",
+      "layer": "code",
+      "description": "An externally-triggerable entry into the application (HTTP handler, CLI command, background job, lambda handler). Reachability is measured FROM an EntryPoint. exposure says whether it crosses the trust boundary.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "kind": "STRING (http|cli|job|lambda|...)",
+        "method_full_name": "STRING (the CpgMethod it dispatches to)",
+        "exposure": "STRING (exposure enum)",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"route": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["proven", "declared", "inferred", "human"],
+      "required_for_flagship": true
+    },
+
+    "Secret": {
+      "database": "system",
+      "layer": "secret",
+      "description": "A leaked credential/secret found in the target. Keyed by fingerprint+location so the same secret in the same place is one node.",
+      "node_key": ["scan_id", "fingerprint", "location"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "fingerprint": "STRING (non-reversible hash of the secret value)",
+        "location": "STRING (file:line)",
+        "kind": "STRING (aws_key|jwt|private_key|...)",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"entropy": "FLOAT"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "inferred", "human"],
+      "required_for_flagship": false
+    },
+
+    "ConfigItem": {
+      "database": "system",
+      "layer": "config",
+      "description": "A configuration setting of security interest (e.g. an IaC resource, a framework setting). Keyed by resource_path.",
+      "node_key": ["scan_id", "resource_path"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "resource_path": "STRING",
+        "key": "STRING",
+        "value": "STRING",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"file_path": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["proven", "declared", "inferred", "human"],
+      "required_for_flagship": false
+    },
+
+    "Service": {
+      "database": "system",
+      "layer": "service",
+      "description": "A deployable unit (microservice, worker, function). The correlation anchor of Doc 21 L4: reachability is scoped per Service and stitched across Services. Keyed by (scan_id, service_id) so one scan may hold N services.",
+      "node_key": ["scan_id", "service_id"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "service_id": "STRING",
+        "name": "STRING",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"primary_language": "STRING", "framework": "STRING", "root_path": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared", "inferred", "human"],
+      "required_for_flagship": false
+    },
+
+    "Endpoint": {
+      "database": "system",
+      "layer": "service",
+      "description": "An externally-addressable interface of a Service (HTTP route, RPC method, queue-topic consumer). The target side of a cross-service call (CALLS_ENDPOINT); ROUTES_TO its handler CpgMethod so reachability continues into the callee service.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "service_id": "STRING",
+        "uid": "STRING",
+        "kind": "STRING (http|rpc|grpc|topic|graphql|...)",
+        "channel_id": "STRING (URL path | topic | rpc method -- the correlation key matched by CALLS_ENDPOINT)",
+        "exposure": "STRING (exposure enum)",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"http_method": "STRING", "route": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["proven", "declared", "inferred", "human"],
+      "required_for_flagship": false
+    },
+
+    "Image": {
+      "database": "system",
+      "layer": "container",
+      "description": "A container image / deployable artifact. Top of the Doc 21 containment hierarchy (Image > Service > File > Method); carries base-image CVE inputs.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "image_ref": "STRING (repo@digest or repo:tag)",
+        "provenance": "STRING (provenance enum)"
+      },
+      "optional_properties": {"base_image": "STRING", "digest": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared", "inferred"],
+      "required_for_flagship": false
+    },
+
+    "Observation": {
+      "database": "system",
+      "layer": "generic",
+      "description": "The escape-hatch (Doc 21 L3). A typed low-fidelity fact a specialized collector cannot yet map to a first-class shape. Keeps 'nothing is unstorable' true without mutating the schema per repo. NEVER proven (a proven fact deserves a real shape) -- provenance_allowed deliberately excludes 'proven', so framework.py rejects a proven Observation. Analogue of the reference-side ExtractedEntity.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "kind": "STRING (typed category, e.g. 'suspected_sink'|'framework_route'|'unresolved_symbol')",
+        "provenance": "STRING (provenance enum; never 'proven')"
+      },
+      "optional_properties": {"service_id": "STRING", "subject_uid": "STRING (node this annotates)", "summary": "STRING", "file_path": "STRING", "line": "INT"},
+      "provenance_default": "inferred",
+      "provenance_allowed": ["declared", "inferred", "human"],
+      "required_for_flagship": false
+    },
+
+    "Finding": {
+      "database": "system",
+      "layer": "finding",
+      "description": "A system-graph finding instance produced by a verdict query (control plane writes this; it is the ONE write a composite verdict transaction performs into 'system'). Joins to the reference graph via IS_INSTANCE_OF. Display-only until a human disposes (Design Section 3.4).",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "uid": "STRING",
+        "finding_type": "STRING (reachable_vulnerable_dependency|indeterminate_reachability|leaked_secret|dangerous_config|...)",
+        "verdict_query_version": "STRING (version-controlled query id that produced this)",
+        "reference_snapshot_id": "STRING (the snapshot the verdict was pinned to)",
+        "confidence": "STRING (verdict_confidence enum: strict|provisional|indeterminate). indeterminate <-> finding_type='indeterminate_reachability' (the fail-closed verdict; Design Section 8.5).",
+        "provenance": "STRING (provenance enum; = weakest provenance on the evidence path)"
+      },
+      "optional_properties": {"severity": "STRING", "summary": "STRING (narrator-filled, never affects verdict)", "indeterminate_reason": "STRING (objective machine-set reason a verdict was indeterminate, e.g. 'unresolved_dynamic_dispatch_on_sink_module'|'traversal_bound_exceeded'|'snapped_cross_service_edge'; never narrative)"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven", "declared", "inferred", "human"],
+      "required_for_flagship": true
+    },
+
+    "Cve": {
+      "database": "reference",
+      "layer": "structured_spine",
+      "description": "A CVE record from NVD. Keyed by cve_id within a snapshot. Carries CVSS as related nodes and KEV/EPSS as properties.",
+      "node_key": ["snapshot_id", "cve_id"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "cve_id": "STRING",
+        "reference_layer": "STRING (= 'structured_spine')",
+        "provenance": "STRING (= 'declared')"
+      },
+      "optional_properties": {
+        "description": "STRING",
+        "published": "DATETIME",
+        "is_kev": "BOOL (CISA Known Exploited Vulnerabilities)",
+        "kev_date": "DATETIME",
+        "epss_score": "FLOAT",
+        "epss_percentile": "FLOAT"
+      },
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true
+    },
+
+    "Cwe": {
+      "database": "reference",
+      "layer": "structured_spine",
+      "description": "A CWE weakness class from MITRE. Keyed by cwe_id within a snapshot. The join class: a system Finding IS_INSTANCE_OF a Cwe.",
+      "node_key": ["snapshot_id", "cwe_id"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "cwe_id": "STRING",
+        "reference_layer": "STRING (= 'structured_spine')",
+        "provenance": "STRING (= 'declared')"
+      },
+      "optional_properties": {"name": "STRING", "description": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true
+    },
+
+    "Cpe": {
+      "database": "reference",
+      "layer": "structured_spine",
+      "description": "A CPE product identifier from NVD. Keyed by cpe23 string within a snapshot. The exact, structured join target for a Dependency purl.",
+      "node_key": ["snapshot_id", "cpe23"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "cpe23": "STRING (cpe:2.3:... formatted)",
+        "reference_layer": "STRING (= 'structured_spine')",
+        "provenance": "STRING (= 'declared')"
+      },
+      "optional_properties": {"vendor": "STRING", "product": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true
+    },
+
+    "Cvss": {
+      "database": "reference",
+      "layer": "structured_spine",
+      "description": "A CVSS scoring of a CVE. Separate node because one CVE can have multiple CVSS versions (v2/v3.0/v3.1/v4.0). Keyed by (snapshot_id, cve_id, version).",
+      "node_key": ["snapshot_id", "cve_id", "version"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "cve_id": "STRING",
+        "version": "STRING (2.0|3.0|3.1|4.0)",
+        "base_score": "FLOAT",
+        "severity": "STRING (LOW|MEDIUM|HIGH|CRITICAL)",
+        "reference_layer": "STRING (= 'structured_spine')",
+        "provenance": "STRING (= 'declared')"
+      },
+      "optional_properties": {"vector": "STRING"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true
+    },
+
+    "OsvVuln": {
+      "database": "reference",
+      "layer": "structured_spine",
+      "description": "An OSV / GitHub-Advisory vulnerability record, keyed by its OSV id within a snapshot. The PURL-NATIVE join anchor (Design 5.6/B4): unlike Cpe (which in this architecture needs the error-prone purl->cpe23 mapping), OSV lists affected packages by ecosystem + purl with version ranges, so a Dependency joins by its own purl. ALIASES_CVE ties it back to the CVE spine so CWE/CVSS still attach. Adds the OSV/GHSA coverage NVD alone misses (FN reduction).",
+      "node_key": ["snapshot_id", "osv_id"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "osv_id": "STRING (GHSA-..., PYSEC-..., or the CVE id when OSV keys on it)",
+        "source": "STRING (osv|ghsa|pysec|...)",
+        "reference_layer": "STRING (= 'structured_spine')",
+        "provenance": "STRING (= 'declared')"
+      },
+      "optional_properties": {"summary": "STRING", "published": "DATETIME"},
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": false
+    },
+
+    "AffectedRange": {
+      "database": "reference",
+      "layer": "structured_spine",
+      "description": "One affected-package version range from an OSV record (ecosystem + package name + introduced/fixed bounds). The purl-native analogue of Cpe and the reference-side target of MATCHES_PURL. Version-range containment is deterministic (ecosystem version ordering), so an in-range match is provenance=proven on the edge - more precise than CPE's heuristic mapping. The NEG polarity (a patched version outside [introduced,fixed)) is what prevents the 'every backported fix looks unpatched' false positive.",
+      "node_key": ["snapshot_id", "uid"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "uid": "STRING (sha1 over osv_id|ecosystem|package|introduced|fixed)",
+        "ecosystem": "STRING (PyPI|npm|Maven|Go|...)",
+        "package": "STRING (purl name, normalized lowercase)",
+        "reference_layer": "STRING (= 'structured_spine')",
+        "provenance": "STRING (= 'declared')"
+      },
+      "optional_properties": {
+        "introduced": "STRING (version; '0' = from the beginning)",
+        "fixed": "STRING (version; absent = unbounded / not yet fixed)",
+        "last_affected": "STRING (version; alternative to fixed)"
+      },
+      "provenance_default": "declared",
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": false
+    },
+
+    "ExtractedEntity": {
+      "database": "reference",
+      "layer": "nlp_enrichment",
+      "description": "An entity/relation extracted by NLP over unstructured CVE/CWE description text (Design Section 7.2). Kept in a DISTINCT label and layer so it can never be mistaken for the exact structured spine. Always provenance=inferred.",
+      "node_key": ["snapshot_id", "uid"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "uid": "STRING",
+        "entity_type": "STRING",
+        "value": "STRING",
+        "extraction_model_version": "STRING (pins which model produced it; a model change is a new snapshot)",
+        "reference_layer": "STRING (= 'nlp_enrichment')",
+        "provenance": "STRING (= 'inferred')"
+      },
+      "optional_properties": {"extraction_confidence": "FLOAT"},
+      "provenance_default": "inferred",
+      "provenance_allowed": ["inferred"],
+      "required_for_flagship": false
+    },
+
+    "Scan": {
+      "database": "version",
+      "layer": "metadata",
+      "description": "Metadata for one scan event. Keyed by scan_id. Records what was scanned, the commit, and which reference snapshot it pinned.",
+      "node_key": ["scan_id"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "commit_sha": "STRING",
+        "started_at": "DATETIME",
+        "reference_snapshot_id": "STRING",
+        "provenance": "STRING (= 'proven')"
+      },
+      "optional_properties": {"target_ref": "STRING", "finished_at": "DATETIME", "status": "STRING"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": false
+    },
+
+    "Snapshot": {
+      "database": "version",
+      "layer": "metadata",
+      "description": "Metadata for one immutable reference-graph snapshot. Keyed by snapshot_id. Every Finding pins to one.",
+      "node_key": ["snapshot_id"],
+      "required_properties": {
+        "snapshot_id": "STRING",
+        "created_at": "DATETIME",
+        "extraction_model_version": "STRING",
+        "provenance": "STRING (= 'proven')"
+      },
+      "optional_properties": {"nvd_feed_date": "DATETIME", "source_versions": "STRING"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": false
+    },
+
+    "Delta": {
+      "database": "version",
+      "layer": "metadata",
+      "description": "A recorded change between two scans (append-only). Enables time-travel ('what changed, when'). Sized now for delta-per-event in v4.",
+      "node_key": ["scan_id", "uid"],
+      "required_properties": {
+        "scan_id": "STRING",
+        "uid": "STRING",
+        "prev_scan_id": "STRING",
+        "change_kind": "STRING (added|removed|modified)",
+        "element_ref": "STRING",
+        "provenance": "STRING (= 'proven')"
+      },
+      "optional_properties": {"detail": "STRING"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": false
+    },
+
+    "RejectedCandidate": {
+      "database": "version",
+      "layer": "metadata",
+      "description": "An objective record of a rejected candidate (a query/graph state that failed the gate). Converted into a regression fixture (Design Section 12.3). Stores objective data only, never narrative (Design Section 12.2).",
+      "node_key": ["uid"],
+      "required_properties": {
+        "uid": "STRING",
+        "rejected_at": "DATETIME",
+        "rejection_reason": "STRING (objective; e.g. 'verdict_expected=fire,got=silent')",
+        "candidate_kind": "STRING (query|collector|graph_state)",
+        "provenance": "STRING (= 'proven')"
+      },
+      "optional_properties": {"fixture_path": "STRING (the regression fixture it became)"},
+      "provenance_default": "proven",
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": false
+    }
+  },
+
+  "relationships": {
+
+    "EXPORTS_MODULE": {
+      "database": "system",
+      "from": "Dependency",
+      "to": "CpgModule",
+      "description": "THE BRIDGE (LOCKED, Design Section 5.6.1). Connects a package (purl namespace) to the module it exports (in-code import namespace). The flagship verdict joins THROUGH this edge, never by assuming purl == import_name. Built BEFORE the flagship join is proven.",
+      "required_properties": {
+        "scan_id": "STRING",
+        "provenance": "STRING (declared if the package metadata states the module; inferred otherwise -> caps finding at provisional)"
+      },
+      "provenance_allowed": ["declared", "inferred", "human"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "RESOLVES_TO": {
+      "database": "system",
+      "from": "CpgCall",
+      "to": "CpgMethod",
+      "description": "The resolved call edge: this call site invokes this method. The backbone of reachability. provenance is driven by the CALL's dispatch: STATIC_DISPATCH -> proven, DYNAMIC_DISPATCH -> inferred.",
+      "required_properties": {
+        "scan_id": "STRING",
+        "provenance": "STRING (proven|inferred per dispatch)"
+      },
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "FLOWS_TO": {
+      "database": "system",
+      "from": "CpgCall",
+      "to": "CpgCall",
+      "description": "Data-dependence flow: the value produced by the source call reaches argument arg_index of the target call. A CpgCall->CpgCall collapse of Joern's REACHING_DEF DDG (intermediate IDENTIFIER/LITERAL/<operator>.* call nodes bypassed). Backbone of Tier-2 taint; the v4 traversal-condition seam (Doc 18). provenance: proven if both endpoints share an enclosing method (intraprocedural direct DDG projection), inferred if stitched across a method boundary via RESOLVES_TO (Doc 2 §2.5 analogue).",
+      "required_properties": {
+        "scan_id": "STRING",
+        "provenance": "STRING (proven|inferred per Doc 2 §2.5 analogue)"
+      },
+      "optional_properties": {
+        "arg_index": "INTEGER"
+      },
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "CONTAINS_CALL": {
+      "database": "system",
+      "from": "CpgMethod",
+      "to": "CpgCall",
+      "description": "A method body contains this call site. Lets reachability walk method -> its calls -> resolved callees -> their calls.",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING"},
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "ENTERS_AT": {
+      "database": "system",
+      "from": "EntryPoint",
+      "to": "CpgMethod",
+      "description": "The entry point dispatches into this method. Reachability starts here.",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING"},
+      "provenance_allowed": ["proven", "declared", "inferred"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "DEFINED_IN": {
+      "database": "system",
+      "from": "CpgMethod",
+      "to": "CpgFile",
+      "description": "A method is defined in a file.",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING"},
+      "provenance_allowed": ["proven"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "IS_INSTANCE_OF": {
+      "database": "composite (system Finding -> reference Cwe)",
+      "from": "Finding",
+      "to": "Cwe",
+      "description": "THE WEAKNESS-CLASS JOIN. The classification step: the model proposes 'this finding is an instance of CWE-N', a deterministic check confirms it, and this edge is written. Crosses from the system graph to the reference graph. Because it spans two constituent databases, it is materialized via the composite database in the verdict transaction (read reference, write the edge's system-side anchor).",
+      "required_properties": {"scan_id": "STRING", "reference_snapshot_id": "STRING", "provenance": "STRING"},
+      "provenance_allowed": ["declared", "inferred", "human"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "MATCHES_CPE": {
+      "database": "composite (system Dependency -> reference Cpe)",
+      "from": "Dependency",
+      "to": "Cpe",
+      "description": "FALLBACK vulnerability join (use MATCHES_PURL first). A Dependency's purl is mapped to a reference Cpe. provenance=proven ONLY when an authoritative cpe23 is directly declared for the package; provenance=inferred when it is derived via the heuristic purl->cpe23 mapping (the documented false-positive/negative source). Read across the composite during the verdict query.",
+      "required_properties": {"scan_id": "STRING", "reference_snapshot_id": "STRING", "provenance": "STRING (proven if cpe23 declared, else inferred for purl->cpe23 mapping)"},
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "MATCHES_PURL": {
+      "database": "composite (system Dependency -> reference AffectedRange)",
+      "from": "Dependency",
+      "to": "AffectedRange",
+      "description": "THE PURL-NATIVE vulnerability join (primary, Design 5.6/B4). A Dependency matches a reference AffectedRange when ecosystem + package name are equal AND its version falls within [introduced, fixed). Both are deterministic, so provenance=proven; inferred only when the version is non-orderable for the ecosystem (e.g. a non-semver string). More precise and higher-coverage than MATCHES_CPE - the primary false-negative reduction. The verdict query reaches the CVE via AffectedRange<-AFFECTS_RANGE-OsvVuln-ALIASES_CVE->Cve.",
+      "required_properties": {"scan_id": "STRING", "reference_snapshot_id": "STRING", "provenance": "STRING (proven if version is orderable, else inferred)"},
+      "provenance_allowed": ["proven", "inferred"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "AFFECTS_RANGE": {
+      "database": "reference",
+      "from": "OsvVuln",
+      "to": "AffectedRange",
+      "description": "OSV record -> one of its affected version ranges (structured, from the OSV 'affected' array).",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'declared')"},
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "ALIASES_CVE": {
+      "database": "reference",
+      "from": "OsvVuln",
+      "to": "Cve",
+      "description": "OSV record -> the CVE it aliases (from the OSV 'aliases' array). Bridges the purl-native OSV layer into the existing CVE/CWE/CVSS spine so a purl-matched vuln still resolves its weakness class and severity.",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'declared')"},
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "HAS_WEAKNESS": {
+      "database": "reference",
+      "from": "Cve",
+      "to": "Cwe",
+      "description": "CVE -> CWE structured mapping (NVD).",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'declared')"},
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "AFFECTS": {
+      "database": "reference",
+      "from": "Cve",
+      "to": "Cpe",
+      "description": "CVE -> CPE structured mapping (NVD): which products a CVE affects.",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'declared')"},
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "HAS_SCORE": {
+      "database": "reference",
+      "from": "Cve",
+      "to": "Cvss",
+      "description": "CVE -> CVSS scoring node.",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'declared')"},
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": true,
+      "crosses_wall": false
+    },
+
+    "CWE_CHILD_OF": {
+      "database": "reference",
+      "from": "Cwe",
+      "to": "Cwe",
+      "description": "CWE hierarchy (a weakness is a child of a broader weakness).",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'declared')"},
+      "provenance_allowed": ["declared"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "ENRICHES": {
+      "database": "reference",
+      "from": "ExtractedEntity",
+      "to": "Cve",
+      "description": "An NLP-extracted entity annotates a CVE. Always provenance=inferred; lives only in the nlp_enrichment layer.",
+      "required_properties": {"snapshot_id": "STRING", "provenance": "STRING (= 'inferred')"},
+      "provenance_allowed": ["inferred"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "SERVICE_IN_IMAGE": {
+      "database": "system",
+      "from": "Service",
+      "to": "Image",
+      "description": "Containment (Doc 21 L4): this Service is deployed in this Image. Declared from a Dockerfile/compose/build manifest, else inferred.",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING (declared if from a build manifest else inferred)"},
+      "provenance_allowed": ["declared", "inferred"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "FILE_IN_SERVICE": {
+      "database": "system",
+      "from": "CpgFile",
+      "to": "Service",
+      "description": "Containment (Doc 21 L4): this file belongs to this Service (by root_path/ownership). Declared from the repo/service layout, else inferred.",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING (declared from repo/service layout else inferred)"},
+      "provenance_allowed": ["declared", "inferred"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "EXPOSES_ENDPOINT": {
+      "database": "system",
+      "from": "Service",
+      "to": "Endpoint",
+      "description": "This Service declares this externally-addressable Endpoint. provenance=declared if the route/endpoint is extracted from a framework annotation or a declared manifest, else inferred (Doc 21 Section 9).",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING (declared if route/annotation extracted else inferred)"},
+      "provenance_allowed": ["declared", "inferred", "human"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "ROUTES_TO": {
+      "database": "system",
+      "from": "Endpoint",
+      "to": "CpgMethod",
+      "description": "This Endpoint dispatches to this handler method -- the service-side analogue of ENTERS_AT. Reachability continues from the handler via CONTAINS_CALL/RESOLVES_TO. provenance=proven if the handler binding resolves statically to exactly one method (static route table), else inferred (Doc 21 Section 9).",
+      "required_properties": {"scan_id": "STRING", "provenance": "STRING (proven if the handler binding is static else inferred)"},
+      "provenance_allowed": ["proven", "declared", "inferred"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    },
+
+    "CALLS_ENDPOINT": {
+      "database": "system",
+      "from": "CpgCall",
+      "to": "Endpoint",
+      "description": "THE CROSS-SERVICE EDGE (Doc 21 L4). An outbound client call in one Service targets an Endpoint in another, matched by channel_id (MScan/Neo primitive). ALWAYS inferred in v2 (channel-id string match is heuristic); proven is reserved for v3 runtime-confirmed. Deterministically caps any cross-service finding at provisional (the weakest-edge cap crosses the service boundary). Modeling it FROM CpgCall lets the existing reachability walk continue: EntryPoint -> ... -> CpgCall -> CALLS_ENDPOINT -> Endpoint -> ROUTES_TO -> CpgMethod -> ... . The v4 traversal-condition seam (Doc 18 A) rides on this edge, unset in v2.",
+      "required_properties": {"scan_id": "STRING", "channel_id": "STRING", "provenance": "STRING (inferred in v2)"},
+      "provenance_allowed": ["inferred", "proven", "human"],
+      "required_for_flagship": false,
+      "crosses_wall": false
+    }
+  },
+
+  "flagship_path": {
+    "name": "reachable_vulnerable_dependency",
+    "description": "The conjunction that is the product: a dependency is known-vulnerable AND its vulnerable function is reachable from an exposed entry point. Encoded as a single traversal across the composite database. The gold proving case is Python + PyYAML CVE-2020-14343 (yaml.load reachable) vs the safe variant (yaml.safe_load, must stay silent).",
+    "traversal_sketch": "(EntryPoint{exposure:'exposed'})-[:ENTERS_AT]->(CpgMethod)-[:CONTAINS_CALL]->(CpgCall)-[:RESOLVES_TO*1..]->(vulnFn:CpgMethod)  AND  (Dependency)-[:EXPORTS_MODULE]->(CpgModule) that contains vulnFn  AND  (Dependency)-[:MATCHES_CPE]->(Cpe)<-[:AFFECTS]-(Cve) in the pinned snapshot.",
+    "zero_rows_without": ["EXPORTS_MODULE", "RESOLVES_TO", "ENTERS_AT", "MATCHES_CPE"]
+  },
+
+  "validation_invariants": {
+    "description": "Machine-checkable assertions the verification harness (Doc 12) enforces against any populated graph. Each maps to a test. These are the schema-level gate; provenance/identity semantics are additionally gated per Doc 2.",
+    "invariants": [
+      {"id": "INV-PROV-NODE", "assert": "Every node has a provenance property whose value is in the provenance enum.", "cypher": "MATCH (n) WHERE n.provenance IS NULL OR NOT n.provenance IN ['proven','declared','inferred','human'] RETURN count(n) AS violations // must be 0"},
+      {"id": "INV-PROV-REL", "assert": "Every relationship has a provenance property whose value is in the provenance enum.", "cypher": "MATCH ()-[r]->() WHERE r.provenance IS NULL OR NOT r.provenance IN ['proven','declared','inferred','human'] RETURN count(r) AS violations // must be 0"},
+      {"id": "INV-PART-SYS", "assert": "Every system-graph node carries scan_id.", "cypher": "MATCH (n) WHERE n.scan_id IS NULL AND NOT n:Cve AND NOT n:Cwe AND NOT n:Cpe AND NOT n:Cvss AND NOT n:ExtractedEntity AND NOT n:OsvVuln AND NOT n:AffectedRange RETURN count(n) AS violations // must be 0 (run on system db)"},
+      {"id": "INV-PART-REF", "assert": "Every reference-graph node carries snapshot_id.", "cypher": "MATCH (n) WHERE n.snapshot_id IS NULL RETURN count(n) AS violations // must be 0 (run on reference db)"},
+      {"id": "INV-BRIDGE", "assert": "On the gold fixture, the EXPORTS_MODULE bridge resolves from the vulnerable dependency to the imported module.", "cypher": "MATCH (:Dependency {purl:'pkg:pypi/pyyaml@5.3.1'})-[:EXPORTS_MODULE]->(:CpgModule {import_name:'yaml'}) RETURN count(*) AS path // must be > 0"},
+      {"id": "INV-REACH-POS", "assert": "Known-bad polarity: the flagship traversal FIRES on the vulnerable fixture (yaml.load reachable from exposed entry point).", "maps_to": "fixtures/pyyaml_gold/vulnerable_target.py"},
+      {"id": "INV-REACH-NEG", "assert": "Known-safe polarity: the flagship traversal STAYS SILENT on the patched fixture (yaml.safe_load).", "maps_to": "fixtures/pyyaml_gold/patched_target.py"},
+      {"id": "INV-FAIL-CLOSED", "assert": "Fail-closed polarity: when reachability is undecidable (unresolved dynamic dispatch into the sink module), the verdict is INDETERMINATE, never SILENT. An undecidable path must surface as a Finding(finding_type='indeterminate_reachability', confidence='indeterminate'), not be dropped as safe (Design Section 8.5, Architecture C5.5, Part IV-B B.1). Proven by the indeterminate fixture; the graph consistency check below guards the Finding/confidence coupling.", "maps_to": "fixtures/pyyaml_gold/indeterminate_target.py", "cypher": "MATCH (f:Finding) WHERE (f.finding_type='indeterminate_reachability') <> (f.confidence='indeterminate') RETURN count(f) AS violations // must be 0: the fail-closed finding_type and confidence are coupled"},
+      {"id": "INV-PURL-MATCH-POS", "assert": "Purl-native positive polarity: on the gold OSV snapshot, pkg:pypi/pyyaml@5.3.1 reaches CVE-2020-14343 through the purl path (Dependency-[:MATCHES_PURL]->AffectedRange<-[:AFFECTS_RANGE]-OsvVuln-[:ALIASES_CVE]->Cve), WITHOUT relying on MATCHES_CPE. Proves OSV coverage closes the CPE-mapping gap.", "maps_to": "fixtures/pyyaml_gold/osv_record.json", "cypher": "MATCH (d:Dependency {purl:'pkg:pypi/pyyaml@5.3.1'})-[:MATCHES_PURL]->(:AffectedRange)<-[:AFFECTS_RANGE]-(:OsvVuln)-[:ALIASES_CVE]->(c:Cve {cve_id:'CVE-2020-14343'}) RETURN count(*) AS path // must be > 0"},
+      {"id": "INV-PURL-MATCH-NEG", "assert": "Purl-native negative polarity: a patched version (pkg:pypi/pyyaml@5.4) falls OUTSIDE [introduced,fixed) and so does NOT match the affected range - no MATCHES_PURL edge, no finding. Guards the 'backported/patched fix looks unpatched' false positive and proves version-range containment is real, not a bare name match.", "maps_to": "fixtures/pyyaml_gold/osv_record.json", "cypher": "MATCH (d:Dependency {purl:'pkg:pypi/pyyaml@5.4'})-[:MATCHES_PURL]->(:AffectedRange) RETURN count(*) AS matches // must be 0"},
+      {"id": "INV-PIN", "assert": "Every Finding records a reference_snapshot_id that exists as a Snapshot node.", "cypher": "MATCH (f:Finding) WHERE NOT EXISTS { MATCH (s:Snapshot {snapshot_id: f.reference_snapshot_id}) } RETURN count(f) AS violations // must be 0"},
+      {"id": "INV-RBAC-WALL", "assert": "A connection authenticated as narrator_role cannot write any node/relationship to system or reference. Enforced by RBAC (Doc 3); tested by attempting a write and expecting an authorization failure.", "maps_to": "tests/test_rbac_wall.py"},
+      {"id": "INV-PART-SERVICE", "assert": "Every service-layer node carries service_id -- the per-service partition dimension (Doc 21 Section 8.1). Service and Endpoint (layer='service') require service_id (it is in their node_key/required_properties, so collectors/framework.py rejects one without it at write time). Image (layer='container') is the containment aggregate that SPANS services -- SERVICE_IN_IMAGE relates a service-scoped Service to it -- so Image carries no single service_id and is exempt. This is the in-graph defense-in-depth check behind the framework/DB enforcement.", "maps_to": "tests/test_invariant_gates.py", "cypher": "MATCH (n) WHERE (n:Service OR n:Endpoint) AND n.service_id IS NULL RETURN count(n) AS violations // must be 0 (run on system db)"},
+      {"id": "INV-XSERVICE-PROV", "assert": "Both-polarity cross-service linking (Doc 21 Section 7): a CpgCall whose recovered channel_id matches an Endpoint's channel_id gets exactly one CALLS_ENDPOINT edge (FIRE); a CpgCall whose channel_id matches no Endpoint gets none (SILENT). Guards the heuristic channel-id match against silent OVER-linking (an edge whose channel_id does not equal its Endpoint's) and UNDER-linking (a real match that draws no edge). Every stored CALLS_ENDPOINT is provenance='inferred' in v2 (channel-id string match is heuristic; 'proven' is reserved for v3 runtime confirmation).", "maps_to": "tests/test_invariant_gates.py", "cypher": "MATCH (:CpgCall)-[ce:CALLS_ENDPOINT]->(ep:Endpoint) WHERE ce.channel_id <> ep.channel_id OR ce.provenance <> 'inferred' RETURN count(ce) AS violations // must be 0: every stored cross-service edge matches its endpoint's channel_id and is inferred (the over-linking guard). Under-linking is the FIRE-polarity fixture in maps_to."},
+      {"id": "INV-XSERVICE-CAP", "assert": "The weakest-edge cap holds across the service boundary (Doc 2 Section 3, Doc 21 Section 7): any Finding whose evidence path includes a CALLS_ENDPOINT edge has confidence != 'strict'. Because CALLS_ENDPOINT is provenance='inferred' in v2, a path through it can never be all-proven, so min_strength over the path is at most 'inferred' and the verdict is capped at 'provisional' (or 'indeterminate') -- never 'strict'. The load-bearing soundness invariant for cross-service reachability; proven deterministically by the weakest-edge cap (reachable_vulnerable_dependency._min_provenance + strict-iff-all-proven) in maps_to, and in-graph once the cross-service verdict + polyglot fixture exist.", "maps_to": "tests/test_invariant_gates.py"},
+      {"id": "INV-OBS-NOPROVEN", "assert": "No Observation node carries provenance='proven' -- the escape-hatch never claims proof (Doc 21 Section 6/8.2). A proven fact deserves a first-class shape; Observation.provenance_allowed deliberately excludes 'proven', so collectors/framework.py rejects a proven Observation at write time. This is the in-graph defense-in-depth check.", "maps_to": "tests/test_invariant_gates.py", "cypher": "MATCH (o:Observation) WHERE o.provenance = 'proven' RETURN count(o) AS violations // must be 0"},
+      {"id": "INV-FLOWS-TO", "assert": "Every FLOWS_TO edge is a CpgCall->CpgCall dataflow fact carrying scan_id and a provenance in {proven, inferred} (Tier-2 taint backbone, spec 2026-07-06 §4). Both endpoints are CpgCall in the same scan_id; provenance is proven for an intraprocedural DDG projection and inferred for a cross-method stitch. Guards against a FLOWS_TO written with a missing/invalid provenance or non-CpgCall endpoint.", "maps_to": "tests/test_schema_flows_to.py", "cypher": "MATCH (a)-[r:FLOWS_TO]->(b) WHERE r.provenance IS NULL OR NOT r.provenance IN ['proven','inferred'] OR NOT a:CpgCall OR NOT b:CpgCall OR r.scan_id IS NULL RETURN count(r) AS violations // must be 0"}
+    ]
+  }
+}

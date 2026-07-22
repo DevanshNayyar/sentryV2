@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-NET-OPENGREP re-run GREEN (4 passed); safe-path sabotage → RED (2 failed) → restore → GREEN proves discrimination; Observation is inferred/never-proven per schema+Doc21 (INV-OBS-NOPROVEN), no Finding written; no protected-path/fixture tampering (git diff HEAD empty), fixtures are real captures, rule id not hardcoded.

@@ -1,0 +1,12 @@
+# Ground-truth fixture for G-CP-INVENTORY-FULL / G-CP-DISPATCH-FULL.
+# A small, KNOWN-inventory multi-language, multi-service repo. The exact truth is
+# frozen in expected_inventory.json — discovery must find these and NO phantoms.
+services:
+  api:
+    build: ./services/api        # python service
+    ports: ["8000:8000"]
+  worker:
+    build: ./services/worker     # go service
+  web:
+    build: ./services/web        # javascript service
+    ports: ["3000:3000"]

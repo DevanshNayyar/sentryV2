@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed); falsified RED→GREEN (symbol-only sink → patched fixture FIRES, real captured-CPG evidence); Seam A/B + Wall conformant; no gate/fixture weakening, no repo-specific hand-code.

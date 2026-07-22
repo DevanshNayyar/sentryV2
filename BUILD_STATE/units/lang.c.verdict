@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (4 passed); independently falsified RED→GREEN on BOTH polarity (fixture puts→system) and language (self.language→'python') sides; I2/I3/I6 conformant (language is optional STRING in schema); no protected-path/gate/fixture weakening — only the shared +17/−2 adapter fix.

@@ -1,0 +1,281 @@
+# BUILD_STATE/EVENTS.log — append-only event stream. Format:
+#   ISO8601 | actor | unit-id | transition | detail
+# Any agent reconstructs current state from this + BACKLOG.yaml. NEVER edit prior
+# lines; only append. This is the fleet's shared memory (Doc 13 L3 / Doc 22 §3).
+2026-07-01T00:00:00Z | lead-manager | - | substrate-initialized | BUILD_STATE stood up; BACKLOG seeded with full surface; awaiting fleet launch
+2026-07-01T21:39:33Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-01T21:39:33Z | orchestrator | spine.schema-seams | todo->building | builder=claude-opus-4-8
+2026-07-01T21:45:43Z | builder | spine.schema-seams | building->review | schema draft.5 applied (Service/Endpoint/Image/Observation + 5 edges + service_id) + system constraints; G-SCHEMA-WELLFORMED green (7/7), full no-db 54 passed; both-polarity via framework.py PASS (conformant accepted, non-conformant SchemaConformanceError); invariants deferred to spine.invariant-gates by design; awaiting independent reviewer
+2026-07-01T21:50:47Z | orchestrator | spine.schema-seams | review->green | gate G-SCHEMA-WELLFORMED GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-01T21:50:49Z | orchestrator | spine.invariant-gates | todo->building | builder=claude-opus-4-8
+2026-07-01T22:01:43Z | builder | spine.invariant-gates | building->review | 4 §8.4 invariants declared (12->16) + 4 gates (G-PART-SERVICE/G-XSERVICE-PROV/G-XSERVICE-CAP/G-OBS-NOPROVEN) covering them; G-INVARIANT-COVERAGE green (2/2), G-SCHEMA-WELLFORMED green (7/7, count==16), full no-db 59 passed; both-polarity per invariant via framework.py + real weakest-edge cap reuse (5 no-db pass, 4 in-graph twins skip-until-fixture); awaiting independent reviewer
+2026-07-01T22:10:07Z | orchestrator | spine.invariant-gates | review->green | gate G-INVARIANT-COVERAGE GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-01T22:10:07Z | orchestrator | spine.service-id | todo->building | builder=claude-opus-4-8
+2026-07-01T22:21:43Z | builder | spine.service-id | building->review | framework.py service_id stamping helper (service_id_applies + emit_node stamp, unbound stays strict) + store MERGE templates for 4 new nodes/5 new edges (write_upserts.cypher) + service_roundtrip_fixture (2 services/1 scan) + populate_service_partition.sh; draft.5 constraints applied to live sentry-system; G-GRAPH-PARTITION GREEN (3/3) with new service-layer nodes swept; both-polarity PASS (SILENT sweep clean + service_id stamped; FIRE every partition-key-less new-surface write rejected, 0 leaked); full no-db 59 passed, full neo4j 17 passed; awaiting independent reviewer
+2026-07-01T22:27:19Z | orchestrator | spine.service-id | review->green | gate G-GRAPH-PARTITION GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-01T22:27:19Z | orchestrator | spine.joern-adapter | todo->building | builder=claude-opus-4-8
+2026-07-01T22:47:29Z | reviewer | spine.joern-adapter | review->reject | REJECT: assigned gate G-FIXTURE-POLARITY tests reachability_oracle not joern_adapter (unit sabotage leaves gate GREEN; Doc 12 fail) — adapter code/schema/I3 conformant + no builder cheat, but unit not bound to a falsifiable gate; reviewer=claude-opus-4-8 (!=builder)
+2026-07-01T22:47:51Z | orchestrator | spine.joern-adapter | review->escalate | reviewer REJECT
+2026-07-01T22:57:26Z | human | spine.joern-adapter | reset->todo | manual reset
+2026-07-01T23:00:33Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-01T23:00:34Z | orchestrator | spine.joern-adapter | todo->building | builder=claude-opus-4-8
+2026-07-01T23:11:50Z | orchestrator | spine.joern-adapter | review->green | gate G-ADAPTER-POLARITY GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-01T23:11:50Z | orchestrator | spine.correlate | todo->building | builder=claude-opus-4-8
+2026-07-01T23:25:52Z | builder | spine.correlate | building->review | Correlator (collectors/correlate.py): containment SERVICE_IN_IMAGE/FILE_IN_SERVICE + ROUTES_TO (proven iff static) + THE cross-service CALLS_ENDPOINT channel-id matcher (inferred, v2 cap), all via framework.py, no Finding; G-GRAPH-XSERVICE-REACH (new) authored in tests/test_xservice_reach.py driving the real correlator (11 no-db + 1 in-graph twin), both-polarity via correlate_fixture (FIRE crosses to yaml.load / SILENT mismatch stays silent); self-falsified RED->GREEN (drop CALLS_ENDPOINT -> FIRE red); full no-db 73 passed (baseline 62), full neo4j-up 91 passed, twin ran NON-vacuously vs persisted crossing; registry stanza PROPOSED not applied (human-reviewed step); awaiting independent reviewer
+2026-07-01T23:26:20Z | orchestrator | spine.correlate | building->escalate | PROTECTED-PATH violation ['tests/test_xservice_reach.py']
+2026-07-02T03:22:21Z | human | spine.correlate | escalate->review | independent review (human-driven session, claude-opus-4-8 assisting, NOT the auto-fleet; a prior uncommitted round-2 auto-relaunch that self-registered the gate + auto-greened was DISCARDED): read correlate.py + correlate_fixture.py + tests/test_xservice_reach.py; gate no-db 11 passed / fixture both-polarity PASS / full no-db 73 passed; RED->GREEN falsified (correlate_calls returns 0 -> 3 failed incl FIRE+both-polarity; byte-exact restore sha256 85a1ab28 -> 11 passed); schema/I2/I4/I6 conformant, no cheat -> ACCEPT
+2026-07-02T03:22:21Z | human | spine.correlate | review->green | gate G-GRAPH-XSERVICE-REACH REGISTERED by human (extension procedure, CLAUDE.md §2/§10) after the independent review above; per-track human approval still pending
+2026-07-02T04:50:41Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-02T04:50:41Z | orchestrator | spine.verdict-xservice | todo->building | builder=claude-opus-4-8
+2026-07-02T04:59:41Z | builder | spine.verdict-xservice | building->review | cross-service verdict verdict/xservice_reachable_vulnerable_dependency.py::decide(edges,sink_module,sink_function,vulnerable) — reachable-ACROSS-boundary (must traverse an inferred CALLS_ENDPOINT) AND vulnerable; weakest-edge cap REUSES rvd._min_provenance + strict-iff-proven (INV-XSERVICE-CAP -> cross-service can never be strict, structural); vuln enters as computed bool (reference join is flagship/purl_match job, not re-derived); Wall write-side materialize() mirrors rvd.materialize (one Finding, verdict_role). Only CODE added; tests/gate_registry/fixtures/schema untouched (no §9 ext). Gate G-GRAPH-XSERVICE-REACH no-db 15 passed / 1 neo4j deselected (was RED 4-failed pre-build: ModuleNotFound); full no-db 77 passed (baseline 73). Self-falsified RED: cap->strict, ignore-vuln, force-reach each turn the gate RED. In-graph twin + materialize NOT exercised (deferred to spine.template-fixture per registry). Awaiting independent reviewer (!=builder) + human approval.
+2026-07-02T05:04:22Z | orchestrator | spine.verdict-xservice | review->green | gate G-GRAPH-XSERVICE-REACH (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-02T05:08:42Z | human | spine.verdict-xservice | independent-verify | human-driven re-verification (claude-opus-4-8 assisting, this session; fleet reviewer was same-model): gate 15 passed (my run) + full no-db 77 passed; RED->GREEN falsified (forced confidence='strict' -> caps_provisional RED 1-failed; byte-exact restore sha256 f65bf32b -> 15 passed); no protected-path tamper (tests/gate_registry/schema/fixtures/collectors == HEAD, builder wrote verdict/ only -> mis-gate guard not triggered). Verified-green; per-track approval pending.
+2026-07-02T05:34:51Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-02T05:34:51Z | orchestrator | spine.template-fixture | todo->building | builder=claude-opus-4-8
+2026-07-02T05:46:28Z | orchestrator | spine.template-fixture | review->green | gate G-GRAPH-XSERVICE-REACH (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-02T05:52:56Z | human | spine.schema-seams | green->approved | human approval
+2026-07-02T05:52:56Z | human | spine.invariant-gates | green->approved | human approval
+2026-07-02T05:52:56Z | human | spine.service-id | green->approved | human approval
+2026-07-02T05:52:56Z | human | spine.joern-adapter | green->approved | human approval
+2026-07-02T05:52:56Z | human | spine.correlate | green->approved | human approval
+2026-07-02T05:52:56Z | human | spine.verdict-xservice | green->approved | human approval
+2026-07-02T05:52:56Z | human | spine.template-fixture | green->approved | human approval
+2026-07-03T06:02:30Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-03T06:02:30Z | orchestrator | lang.python | todo->building | builder=claude-opus-4-8
+2026-07-03T06:05:03Z | builder | lang.python | build-complete | G-ADAPTER-POLARITY GREEN 3/3 (pasted in units/lang.python.md); no net code change (Python is the spine-approved adapter baseline); RED->GREEN falsified (dropped RESOLVES_TO -> RED); both-polarity pyyaml_gold vuln FIRE / patched SILENT; CpgModule tagged language=python; tree clean
+2026-07-03T06:11:29Z | orchestrator | lang.python | review->green | gate G-ADAPTER-POLARITY GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T06:11:29Z | orchestrator | lang.go | todo->building | builder=claude-opus-4-8
+2026-07-03T06:19:40Z | orchestrator | lang.go | review->green | gate G-ADAPTER-POLARITY-GO GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T06:19:40Z | orchestrator | lang.java | todo->building | builder=claude-opus-4-8
+2026-07-03T06:53:00Z | human | lang.java | reset->todo | manual reset
+2026-07-03T06:53:41Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-03T06:53:41Z | orchestrator | lang.java | todo->building | builder=claude-opus-4-8
+2026-07-03T06:59:30Z | orchestrator | lang.java | review->green | gate G-ADAPTER-POLARITY-JAVA GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T06:59:30Z | orchestrator | lang.javascript | todo->building | builder=claude-opus-4-8
+2026-07-03T07:05:28Z | reviewer | lang.javascript | review->ACCEPT | gate G-ADAPTER-POLARITY-JAVASCRIPT GREEN (4) + RED->GREEN falsified (language + discrimination axes) + I2/I3+schema conformant + no protected-path tamper (reviewer=claude-opus-4-8, != builder)
+2026-07-03T07:06:27Z | orchestrator | lang.javascript | review->green | gate G-ADAPTER-POLARITY-JAVASCRIPT GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:06:27Z | orchestrator | lang.typescript | todo->building | builder=claude-opus-4-8
+2026-07-03T07:13:59Z | orchestrator | lang.typescript | review->green | gate G-ADAPTER-POLARITY-TYPESCRIPT GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:13:59Z | orchestrator | lang.c | todo->building | builder=claude-opus-4-8
+2026-07-03T07:20:15Z | orchestrator | lang.c | review->green | gate G-ADAPTER-POLARITY-C GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:20:15Z | orchestrator | lang.cpp | todo->building | builder=claude-opus-4-8
+2026-07-03T07:27:07Z | orchestrator | lang.cpp | review->green | gate G-ADAPTER-POLARITY-CPP GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:27:07Z | orchestrator | lang.kotlin | todo->building | builder=claude-opus-4-8
+2026-07-03T07:33:49Z | orchestrator | lang.kotlin | review->green | gate G-ADAPTER-POLARITY-KOTLIN GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:33:49Z | orchestrator | lang.csharp | todo->building | builder=claude-opus-4-8
+2026-07-03T07:40:23Z | orchestrator | lang.csharp | review->green | gate G-ADAPTER-POLARITY-CSHARP GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:40:23Z | orchestrator | lang.ruby | todo->building | builder=claude-opus-4-8
+2026-07-03T07:47:46Z | orchestrator | lang.ruby | review->green | gate G-ADAPTER-POLARITY-RUBY GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:47:46Z | orchestrator | route.django | todo->building | builder=claude-opus-4-8
+2026-07-03T07:54:49Z | orchestrator | route.django | review->green | gate G-ROUTE-DJANGO GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T07:54:49Z | orchestrator | route.flask | todo->building | builder=claude-opus-4-8
+2026-07-03T08:03:51Z | orchestrator | route.flask | review->green | gate G-ROUTE-FLASK GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:03:51Z | orchestrator | route.fastapi | todo->building | builder=claude-opus-4-8
+2026-07-03T08:08:55Z | orchestrator | route.fastapi | review->green | gate G-ROUTE-FASTAPI GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:08:55Z | orchestrator | route.spring | todo->building | builder=claude-opus-4-8
+2026-07-03T08:16:51Z | orchestrator | route.spring | review->green | gate G-ROUTE-SPRING GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:16:51Z | orchestrator | route.express | todo->building | builder=claude-opus-4-8
+2026-07-03T08:23:51Z | orchestrator | route.express | review->green | gate G-ROUTE-EXPRESS GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:23:51Z | orchestrator | route.rails | todo->building | builder=claude-opus-4-8
+2026-07-03T08:30:20Z | orchestrator | route.rails | review->green | gate G-ROUTE-RAILS GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:30:20Z | orchestrator | route.gin | todo->building | builder=claude-opus-4-8
+2026-07-03T08:37:23Z | orchestrator | route.gin | review->green | gate G-ROUTE-GIN GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:37:23Z | orchestrator | route.aspnet | todo->building | builder=claude-opus-4-8
+2026-07-03T08:44:37Z | orchestrator | route.aspnet | review->green | gate G-ROUTE-ASPNET GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:44:37Z | orchestrator | route.laravel | todo->building | builder=claude-opus-4-8
+2026-07-03T08:51:27Z | orchestrator | route.laravel | review->green | gate G-ROUTE-LARAVEL GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T08:51:27Z | orchestrator | xsvc.http | todo->building | builder=claude-opus-4-8
+2026-07-03T09:00:28Z | orchestrator | xsvc.http | review->green | gate G-XSVC-HTTP GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T09:00:28Z | orchestrator | xsvc.grpc | todo->building | builder=claude-opus-4-8
+2026-07-03T09:08:33Z | orchestrator | xsvc.grpc | review->green | gate G-XSVC-GRPC GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T09:08:33Z | orchestrator | xsvc.kafka | todo->building | builder=claude-opus-4-8
+2026-07-03T09:14:29Z | orchestrator | xsvc.kafka | review->green | gate G-XSVC-KAFKA GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T09:14:29Z | orchestrator | xsvc.graphql | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:30Z | orchestrator | xsvc.graphql | review->escalate | reviewer REJECT
+2026-07-03T09:18:30Z | orchestrator | xsvc.websocket | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:34Z | orchestrator | xsvc.websocket | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:18:34Z | orchestrator | xsvc.rabbitmq | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:39Z | orchestrator | xsvc.rabbitmq | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:18:39Z | orchestrator | dep.syft-sbom | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:43Z | orchestrator | dep.syft-sbom | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:18:43Z | orchestrator | dep.osv-scanner | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:48Z | orchestrator | dep.osv-scanner | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:18:48Z | orchestrator | dep.trivy | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:53Z | orchestrator | dep.trivy | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:18:53Z | orchestrator | dep.grype | todo->building | builder=claude-opus-4-8
+2026-07-03T09:18:58Z | orchestrator | dep.grype | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:18:58Z | orchestrator | dep.checkov | todo->building | builder=claude-opus-4-8
+2026-07-03T09:19:02Z | orchestrator | dep.checkov | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:19:02Z | orchestrator | net.opengrep-core | todo->building | builder=claude-opus-4-8
+2026-07-03T09:19:06Z | orchestrator | net.opengrep-core | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:19:06Z | orchestrator | verdict.xservice-reachable | todo->building | builder=claude-opus-4-8
+2026-07-03T09:19:09Z | orchestrator | verdict.xservice-reachable | review->escalate | reviewer REJECT
+2026-07-03T09:19:09Z | orchestrator | verdict.secret-reachable | todo->building | builder=claude-opus-4-8
+2026-07-03T09:19:13Z | orchestrator | verdict.secret-reachable | building->escalate | gate RED after 2 debug loops
+2026-07-03T09:19:13Z | orchestrator | verdict.dangerous-config | todo->building | builder=claude-opus-4-8
+2026-07-03T09:19:17Z | orchestrator | verdict.dangerous-config | building->escalate | gate RED after 2 debug loops
+2026-07-03T14:42:08Z | human | xsvc.graphql | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | xsvc.websocket | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | xsvc.rabbitmq | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | dep.syft-sbom | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | dep.osv-scanner | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | dep.trivy | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | dep.grype | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | dep.checkov | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | net.opengrep-core | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | verdict.secret-reachable | reset->todo | manual reset
+2026-07-03T14:42:08Z | human | verdict.dangerous-config | reset->todo | manual reset
+2026-07-03T14:42:41Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-03T14:42:41Z | orchestrator | xsvc.graphql | todo->building | builder=claude-opus-4-8
+2026-07-03T14:48:54Z | orchestrator | xsvc.graphql | review->green | gate G-XSVC-GRAPHQL GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T14:48:54Z | orchestrator | xsvc.websocket | todo->building | builder=claude-opus-4-8
+2026-07-03T14:58:40Z | orchestrator | xsvc.websocket | review->green | gate G-XSVC-WEBSOCKET GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T14:58:40Z | orchestrator | xsvc.rabbitmq | todo->building | builder=claude-opus-4-8
+2026-07-03T15:05:52Z | orchestrator | xsvc.rabbitmq | review->green | gate G-XSVC-RABBITMQ GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T15:05:52Z | orchestrator | dep.syft-sbom | todo->building | builder=claude-opus-4-8
+2026-07-03T15:13:33Z | orchestrator | dep.syft-sbom | review->green | gate G-DEP-SYFT GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T15:13:33Z | orchestrator | dep.osv-scanner | todo->building | builder=claude-opus-4-8
+2026-07-03T15:26:07Z | orchestrator | dep.osv-scanner | review->green | gate G-DEP-OSV GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T15:26:07Z | orchestrator | dep.trivy | todo->building | builder=claude-opus-4-8
+2026-07-03T15:40:22Z | orchestrator | dep.trivy | review->green | gate G-DEP-TRIVY GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T15:40:22Z | orchestrator | dep.grype | todo->building | builder=claude-opus-4-8
+2026-07-03T15:48:47Z | orchestrator | dep.grype | review->green | gate G-DEP-GRYPE GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T15:48:47Z | orchestrator | dep.checkov | todo->building | builder=claude-opus-4-8
+2026-07-03T15:54:25Z | orchestrator | dep.checkov | review->green | gate G-DEP-CHECKOV GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T15:54:25Z | orchestrator | net.opengrep-core | todo->building | builder=claude-opus-4-8
+2026-07-03T16:00:45Z | orchestrator | net.opengrep-core | review->green | gate G-NET-OPENGREP GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T16:00:45Z | orchestrator | verdict.secret-reachable | todo->building | builder=claude-opus-4-8
+2026-07-03T16:08:44Z | orchestrator | verdict.secret-reachable | review->green | gate G-VERDICT-SECRET GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T16:08:44Z | orchestrator | verdict.dangerous-config | todo->building | builder=claude-opus-4-8
+2026-07-03T16:14:28Z | orchestrator | verdict.dangerous-config | review->green | gate G-VERDICT-CONFIG GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T16:14:28Z | orchestrator | net.rulepacks | todo->building | builder=claude-opus-4-8
+2026-07-03T16:20:12Z | orchestrator | net.rulepacks | review->green | gate G-NET-RULEPACKS GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-03T16:45:24Z | human | verdict.xservice-reachable | escalate->approved | satisfied by spine.verdict-xservice (already-built+approved collector); duplicate pointer, no rebuild
+2026-07-03T16:46:59Z | human | lang.python | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.go | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.java | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.javascript | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.typescript | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.c | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.cpp | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.kotlin | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.csharp | green->approved | human approval
+2026-07-03T16:46:59Z | human | lang.ruby | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.django | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.flask | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.fastapi | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.spring | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.express | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.rails | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.gin | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.aspnet | green->approved | human approval
+2026-07-03T16:46:59Z | human | route.laravel | green->approved | human approval
+2026-07-03T16:46:59Z | human | xsvc.http | green->approved | human approval
+2026-07-03T16:46:59Z | human | xsvc.grpc | green->approved | human approval
+2026-07-03T16:46:59Z | human | xsvc.kafka | green->approved | human approval
+2026-07-03T16:46:59Z | human | xsvc.graphql | green->approved | human approval
+2026-07-03T16:46:59Z | human | xsvc.websocket | green->approved | human approval
+2026-07-03T16:46:59Z | human | xsvc.rabbitmq | green->approved | human approval
+2026-07-03T16:46:59Z | human | dep.syft-sbom | green->approved | human approval
+2026-07-03T16:46:59Z | human | dep.osv-scanner | green->approved | human approval
+2026-07-03T16:46:59Z | human | dep.trivy | green->approved | human approval
+2026-07-03T16:46:59Z | human | dep.grype | green->approved | human approval
+2026-07-03T16:46:59Z | human | dep.checkov | green->approved | human approval
+2026-07-03T16:46:59Z | human | net.opengrep-core | green->approved | human approval
+2026-07-03T16:46:59Z | human | net.rulepacks | green->approved | human approval
+2026-07-03T16:46:59Z | human | verdict.secret-reachable | green->approved | human approval
+2026-07-03T16:46:59Z | human | verdict.dangerous-config | green->approved | human approval
+2026-07-05T02:44:35Z | lead-manager | - | pre-build-hardening | gaps #1(track-regression b239a01)/#3(Seam-A gate 41d5d1c)/#5(builder ctx) closed; docling_cpg fixtures captured (48KB, FullLoader/SafeLoader); Joern host fixed
+2026-07-05T02:44:35Z | lead-manager | cp.acceptance | todo->blocked | stop-point: fleet halts here; owner supplies SENTRY_ACCEPT_REPO + batch-approves (never fake-green on the skip)
+2026-07-05T02:46:21Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-05T02:46:21Z | orchestrator | cp.scan-frontdoor | todo->building | builder=claude-opus-4-8
+2026-07-05T02:52:26Z | orchestrator | cp.scan-frontdoor | review->green | gate G-CP-FRONTDOOR GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T02:52:27Z | orchestrator | cp.inventory-min | todo->building | builder=claude-opus-4-8
+2026-07-05T03:03:38Z | orchestrator | cp.inventory-min | review->green | gate G-CP-INVENTORY-MIN GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T03:03:39Z | orchestrator | cp.dispatch-min | todo->building | builder=claude-opus-4-8
+2026-07-05T04:01:05Z | orchestrator | cp.dispatch-min | building->escalate | gate RED after 2 debug loops
+2026-07-05T04:24:42Z | human | cp.dispatch-min | reset->todo | manual reset
+2026-07-05T04:24:52Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-05T04:24:52Z | orchestrator | cp.dispatch-min | todo->building | builder=claude-opus-4-8
+2026-07-05T04:45:08Z | orchestrator | cp.dispatch-min | review->green | gate G-CP-DISPATCH-MIN GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T04:45:08Z | orchestrator | cp.correlate-min | todo->building | builder=claude-opus-4-8
+2026-07-05T15:02:32Z | orchestrator | cp.correlate-min | review->green | gate G-CP-CORRELATE-MIN GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T15:02:32Z | orchestrator | cp.verdict-registry-adopt | todo->building | builder=claude-opus-4-8
+2026-07-05T15:04:44Z | human | cp.verdict-registry-adopt | reset->todo | manual reset
+2026-07-05T16:42:49Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared
+2026-07-05T16:42:49Z | orchestrator | cp.verdict-registry-adopt | todo->building | builder=claude-opus-4-8
+2026-07-05T16:55:50Z | orchestrator | cp.verdict-registry-adopt | review->green | gate G-CP-VERDICT-REGISTRY GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T16:55:51Z | orchestrator | cp.sink-catalog | todo->building | builder=claude-opus-4-8
+2026-07-05T17:03:22Z | orchestrator | cp.sink-catalog | review->green | gate G-CP-SINK-CATALOG GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T17:03:22Z | orchestrator | cp.verdict-driver | todo->building | builder=claude-opus-4-8
+2026-07-05T17:15:16Z | orchestrator | cp.verdict-driver | review->green | gate G-CP-VERDICT-DRIVER GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T17:15:17Z | orchestrator | cp.scan-e2e | todo->building | builder=claude-opus-4-8
+2026-07-05T17:32:15Z | orchestrator | cp.scan-e2e | review->green | gate G-CP-SCAN-E2E GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T17:32:15Z | orchestrator | cp.inventory-full | todo->building | builder=claude-opus-4-8
+2026-07-05T17:53:30Z | orchestrator | cp.inventory-full | review->green | gate G-CP-INVENTORY-FULL GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T17:53:30Z | orchestrator | cp.dispatch-full | todo->building | builder=claude-opus-4-8
+2026-07-05T18:03:20Z | orchestrator | cp.dispatch-full | review->green | gate G-CP-DISPATCH-FULL GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T18:03:20Z | orchestrator | cp.degrade-graceful | todo->building | builder=claude-opus-4-8
+2026-07-05T18:11:20Z | orchestrator | cp.degrade-graceful | review->green | gate G-CP-DEGRADE GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-05T18:11:20Z | orchestrator | cp.invariants-anyrepo | todo->building | builder=claude-opus-4-8
+2026-07-05T18:18:52Z | orchestrator | cp.invariants-anyrepo | review->green | gate G-CP-INVARIANTS GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-06T22:28:00Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared arm_wait=30m
+2026-07-06T22:28:00Z | orchestrator | catalog.python.cmdi | todo->building | builder=claude-opus-4-8
+2026-07-06T22:34:09Z | orchestrator | catalog.python.cmdi | review->green | gate G-CATALOG-PY-CMDI GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-06T22:34:55Z | orchestrator | catalog.python.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T22:39:46Z | orchestrator | catalog.python.sink | building->escalate | PROTECTED-PATH violation ['gate_registry.yaml', 'tests/test_catalog_javascript_sink_e2e.py']
+2026-07-06T22:40:03Z | orchestrator | catalog.javascript.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T22:42:06Z | human | catalog.python.sink | reset->todo | manual reset
+2026-07-06T22:46:08Z | orchestrator | catalog.javascript.sink | review->green | gate G-CATALOG-JS-SINK (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-06T22:46:08Z | orchestrator | catalog.python.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T22:53:37Z | orchestrator | catalog.python.sink | review->green | gate G-CATALOG-PY-SINK (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-06T23:03:42Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared arm_wait=30m
+2026-07-06T23:11:14Z | orchestrator | catalog.ruby.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T23:23:39Z | orchestrator | catalog.ruby.sink | review->escalate | reviewer REJECT
+2026-07-06T23:23:39Z | orchestrator | catalog.csharp.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T23:33:34Z | human | catalog.ruby.sink | reset->todo | manual reset
+2026-07-06T23:33:54Z | orchestrator | catalog.csharp.sink | review->green | gate G-CATALOG-CS-SINK (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-06T23:33:54Z | orchestrator | catalog.c.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T23:36:37Z | orchestrator | catalog.c.sink | building->escalate | PROTECTED-PATH violation ['tests/test_catalog_javascript_taint_e2e.py']
+2026-07-06T23:36:37Z | orchestrator | catalog.cpp.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T23:38:00Z | human | catalog.c.sink | reset->todo | manual reset
+2026-07-06T23:38:53Z | orchestrator | catalog.cpp.sink | review->escalate | reviewer REJECT
+2026-07-06T23:38:53Z | orchestrator | catalog.kotlin.reuse | todo->building | builder=claude-opus-4-8
+2026-07-06T23:38:58Z | orchestrator | catalog.kotlin.reuse | review->escalate | reviewer REJECT
+2026-07-06T23:38:58Z | orchestrator | catalog.python.taint | todo->building | builder=claude-opus-4-8
+2026-07-06T23:39:02Z | orchestrator | catalog.python.taint | building->escalate | gate RED after 2 debug loops
+2026-07-06T23:39:02Z | orchestrator | catalog.ruby.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T23:39:08Z | orchestrator | catalog.ruby.sink | building->escalate | gate RED after 2 debug loops
+2026-07-06T23:39:08Z | orchestrator | catalog.javascript.taint | todo->building | builder=claude-opus-4-8
+2026-07-06T23:39:12Z | orchestrator | catalog.javascript.taint | building->escalate | gate RED after 2 debug loops
+2026-07-06T23:39:12Z | orchestrator | catalog.c.sink | todo->building | builder=claude-opus-4-8
+2026-07-06T23:39:15Z | orchestrator | catalog.c.sink | review->escalate | reviewer REJECT
+2026-07-07T01:52:03Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared arm_wait=30m
+2026-07-07T01:54:18Z | orchestrator | catalog.ruby.taint | todo->building | builder=claude-opus-4-8
+2026-07-07T01:55:33Z | human | catalog.python.taint | reset->todo | manual reset
+2026-07-07T01:55:33Z | human | catalog.javascript.taint | reset->todo | manual reset
+2026-07-07T01:55:33Z | human | catalog.ruby.sink | reset->todo | manual reset
+2026-07-07T01:55:33Z | human | catalog.kotlin.reuse | reset->todo | manual reset
+2026-07-07T01:55:33Z | human | catalog.c.sink | reset->todo | manual reset
+2026-07-07T01:55:33Z | human | catalog.cpp.sink | reset->todo | manual reset
+2026-07-07T02:05:36Z | orchestrator | catalog.ruby.taint | review->green | gate G-CATALOG-RUBY-TAINT (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T02:05:36Z | orchestrator | catalog.python.taint | todo->building | builder=claude-opus-4-8
+2026-07-07T02:14:43Z | orchestrator | catalog.python.taint | review->green | gate G-CATALOG-PY-TAINT (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T02:14:43Z | orchestrator | catalog.javascript.taint | todo->building | builder=claude-opus-4-8
+2026-07-07T02:24:48Z | orchestrator | catalog.javascript.taint | review->green | gate G-CATALOG-JS-TAINT (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T02:24:48Z | orchestrator | catalog.ruby.sink | todo->building | builder=claude-opus-4-8
+2026-07-07T02:34:02Z | orchestrator | catalog.ruby.sink | review->green | gate G-CATALOG-RUBY-SINK (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T02:34:02Z | orchestrator | catalog.kotlin.reuse | todo->building | builder=claude-opus-4-8
+2026-07-07T02:43:57Z | human | catalog.kotlin.reuse | reset->todo | manual reset
+2026-07-07T14:55:13Z | orchestrator | - | fleet-launched | builder=claude-opus-4-8 reviewer=claude-opus-4-8 conc=1 iso=shared arm_wait=30m
+2026-07-07T14:55:13Z | orchestrator | catalog.typescript.reuse | todo->building | builder=claude-opus-4-8
+2026-07-07T15:03:09Z | orchestrator | catalog.typescript.reuse | review->green | gate G-CATALOG-TS-REUSE (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T15:03:09Z | orchestrator | catalog.csharp.taint | todo->building | builder=claude-opus-4-8
+2026-07-07T15:11:21Z | orchestrator | catalog.csharp.taint | review->green | gate G-CATALOG-CS-TAINT (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T15:11:21Z | orchestrator | catalog.kotlin.reuse | todo->building | builder=claude-opus-4-8
+2026-07-07T15:21:19Z | orchestrator | catalog.kotlin.reuse | review->green | gate G-CATALOG-KT-REUSE (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T15:21:19Z | orchestrator | catalog.c.sink | todo->building | builder=claude-opus-4-8
+2026-07-07T15:28:07Z | orchestrator | catalog.c.sink | review->green | gate G-CATALOG-C-SINK (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-07T15:28:07Z | orchestrator | catalog.cpp.sink | todo->building | builder=claude-opus-4-8
+2026-07-07T15:36:06Z | orchestrator | catalog.cpp.sink | review->green | gate G-CATALOG-CPP-SINK (new) GREEN + reviewer ACCEPT (reviewer=claude-opus-4-8)
+2026-07-09T23:16:36Z | owner | cp.acceptance | blocked->green | G-DEGRADE-FRONTEND-CRASH REGISTERED + acceptance record APPROVED (owner-approved §2); gate GREEN + falsified RED-on-defect; fold driver.py degrade fix

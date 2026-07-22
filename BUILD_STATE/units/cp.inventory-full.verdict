@@ -1,0 +1,2 @@
+ACCEPT
+Gate re-run GREEN (3 passed); falsified RED both polarities (phantom dep + dropped service) on the unit's own output then restored GREEN; I1/Wall conformant (no node/verdict, tool-facts only); no protected-path or fixture/gate weakening.

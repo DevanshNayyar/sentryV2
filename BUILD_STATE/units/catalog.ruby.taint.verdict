@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed); RED→GREEN falsified (drop __core.Kernel.system → vulnerable SILENT, restored via Edit); negative independently proven non-vacuous (sink live+reachable in the SAFE export too, polarity toggles only on the taint flow); pure catalog DATA under dispatch/catalog_data/ with real resolved mfns, Wall/I5 intact, gate+fixtures+registry untouched (§1.5 clean).

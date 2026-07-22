@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (4 passed); falsified RED→GREEN two ways (cursor.execute arg-swap 1→0, open delete); negative non-vacuous (sink present in both polarities, source only in vuln); DATA-only, no protected-path/schema tampering.

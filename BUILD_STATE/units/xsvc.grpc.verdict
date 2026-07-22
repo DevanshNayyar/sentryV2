@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed), falsified RED→GREEN (constant-method sabotage broke SILENT, restore green); pure detector writes nothing (I4), schema conformance transitively green via real Correlator; no gate/fixture/schema weakening; recovery is genuine and code-authoritative (divergent target → follows code).

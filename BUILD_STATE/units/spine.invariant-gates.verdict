@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (G-INVARIANT-COVERAGE 2 passed; 5 no-db both-polarity proofs pass, full no-db 59/17); all four fixtures falsified RED→GREEN byte-exact; I2/I6 + schema conformance hold (count==16 exact, no Finding written); no §1.5 weakening — the ==12→==16 edit strengthens and the Image exemption conforms to the locked schema and is flagged.

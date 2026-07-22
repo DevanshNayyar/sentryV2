@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-ROUTE-LARAVEL GREEN (3 passed); my own falsification (_recover_route->None) went RED (2 failed) and restored byte-identical to GREEN; detect_routes matches the I4 detector contract (pure, no graph/schema write, sibling-parity signature/return shape); no protected-path or fixture/gate tamper (git diff HEAD empty for tests/, gate_registry.yaml, schema/).

@@ -1,0 +1,11 @@
+{
+  "corpus": "tier3_fenced",
+  "description": "Tier 3 fenced corpus (CLAUDE.md §9 'scale breadth'): a small labeled set proving the secret + config collectors stay conformant over multiple samples. Known-bad samples emit EXACTLY the labeled facts; clean samples stay SILENT. Collectors are FACT-WRITERS — they record secrets/config settings, they never decide danger (the Wall, Doc 20).",
+  "samples": [
+    {"file": "sample_aws_secret.py",    "collector": "secret", "expected": [{"kind": "aws_access_key_id"}]},
+    {"file": "sample_github_secret.py", "collector": "secret", "expected": [{"kind": "github_pat"}]},
+    {"file": "sample_clean.py",         "collector": "secret", "expected": []},
+    {"file": "sample_insecure.conf",    "collector": "config", "expected": [{"key": "debug"}, {"key": "ssl_verify"}]},
+    {"file": "sample_safe.conf",        "collector": "config", "expected": []}
+  ]
+}

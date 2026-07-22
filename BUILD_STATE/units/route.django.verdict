@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3/3); falsified RED→GREEN on both polarities (fire-on-anything → SILENT fails; mis-recovered route → FIRE fails); pure detector conforms to Endpoint schema/I4 with no graph write; no protected-path or gate/fixture tamper (builder touched only collectors/route_django.py).

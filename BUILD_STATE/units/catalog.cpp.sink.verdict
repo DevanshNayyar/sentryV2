@@ -1,0 +1,2 @@
+ACCEPT
+G-CATALOG-CPP-SINK green + RED→GREEN falsified (remove sprintf→vuln SILENT) + discrimination test passes (cataloguing snprintf makes SAFE fire → negative non-vacuous); data-only in dispatch/catalog_data/, no protected path touched, human-authored RED-first gate unweakened, Wall intact.

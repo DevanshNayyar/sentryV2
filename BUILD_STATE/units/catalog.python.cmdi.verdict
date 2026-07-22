@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed); independent falsification (broke SOURCE request.get) went RED→GREEN; data-only within dispatch/catalog_data/ reusing reachable_tainted_sink (no protected path, no engine/schema change); safe fixture is a genuine no-flow true-negative; 311-passed no-DB suite, no regression.

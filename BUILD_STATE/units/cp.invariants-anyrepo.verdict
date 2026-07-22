@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed/1 skipped); independently falsified RED→GREEN; pure checker (no fact/verdict — Wall intact) reading schema.json-derived conformance; builder touched only dispatch/, no gate/test/schema tampering, 13 driver-sharing regressions pass.

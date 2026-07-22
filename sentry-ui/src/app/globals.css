@@ -1,0 +1,403 @@
+/* ============================================================================
+   Sentry — design tokens (§4). SINGLE THEME SOURCE.
+   Dark is primary; light is the cool-paper override. Theme via
+   :root[data-theme] set pre-hydration; defaults to the OS preference.
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & structure */
+  --surface-0: #0b0e14;
+  --surface-1: #12161f;
+  --surface-2: #1a1f2b;
+  --surface-3: #222836;
+  --line: #262c3a;
+  --line-strong: #333b4d;
+  --text-hi: #e6eaf2;
+  --text: #aeb6c6;
+  --text-lo: #76819b; /* nudged from spec #6C7689 to clear WCAG AA on --surface-0 (§11 wins) */
+
+  /* The three Wall lanes (semantic — never reassign) */
+  --machine: #2fd4c6;
+  --machine-dim: #1c7e76;
+  --narrated: #9a8cff;
+  --narrated-dim: #5b51a6;
+  --human: #f4b860;
+  --human-dim: #a87e38;
+  --wall: #43f0d8; /* seam glow ONLY */
+
+  /* Text-on-surface lane variants (equal to lanes in dark; darkened in light for AA) */
+  --machine-text: #2fd4c6;
+  --narrated-text: #a89cff;
+  --human-text: #f4b860;
+
+  /* Provenance ramp — cools → warms as trust weakens */
+  --prov-proven: #2fd4c6;
+  --prov-declared: #5ab8e0;
+  --prov-inferred: #c9a24b;
+  --prov-human: #f4b860;
+  --prov-inferred-text: #d4ad55;
+
+  /* Severity */
+  --sev-critical: #ff5c6c;
+  --sev-high: #ff8a4c;
+  --sev-medium: #f4c24b;
+  --sev-low: #8a97b1;
+  --sev-indeterminate: #b968d6; /* epistemic fail-closed — never gray */
+  --sev-suppressed: #4a5468;
+
+  /* Reachability & status */
+  --reachable: #2fd4c6;
+  --unreachable: #4a5468;
+  --ok: #4fd07a;
+  --warn: #f4c24b;
+
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-0: #f6f7f9;
+  --surface-1: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #eff1f5;
+  --line: #e3e7ee;
+  --line-strong: #cdd4df;
+  --text-hi: #0e1420;
+  --text: #3a4354;
+  --text-lo: #5d6779;
+
+  --machine: #0fa896;
+  --machine-dim: #7fcdc4;
+  --narrated: #5d53c9;
+  --narrated-dim: #b9b3e8;
+  --human: #b7791f;
+  --human-dim: #e2c793;
+  --wall: #0fa896;
+
+  /* darkened for AA as small text on paper */
+  --machine-text: #0b7d70;
+  --narrated-text: #4b42ad;
+  --human-text: #8a5a15;
+
+  --prov-proven: #0fa896;
+  --prov-declared: #2c7db8;
+  --prov-inferred: #9a7414;
+  --prov-human: #b7791f;
+  --prov-inferred-text: #7c5d0f;
+
+  --sev-critical: #d8323f;
+  --sev-high: #c25a1b;
+  --sev-medium: #9a7414;
+  --sev-low: #5b6577;
+  --sev-indeterminate: #8e3fb0;
+  --sev-suppressed: #9aa3b2;
+
+  --reachable: #0fa896;
+  --unreachable: #9aa3b2;
+  --ok: #1e8f4d;
+  --warn: #9a7414;
+
+  --shadow-pop: 0 12px 32px rgba(14, 20, 32, 0.14);
+}
+
+:root {
+  /* Tri-voice stacks (§4.2). Robust fallbacks so the voice never silently degrades. */
+  --font-mono-stack: var(--font-geist-mono), "JetBrains Mono", ui-monospace,
+    "SF Mono", Menlo, monospace;
+  --font-serif-stack: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-serif-display-stack: var(--font-instrument), Georgia, serif;
+  --font-sans-stack: var(--font-geist-sans), Inter, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  /* Spacing scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  --radius-chip: 4px;
+  --radius-card: 6px;
+  --radius-modal: 10px;
+
+  --content-max: 1440px;
+}
+
+/* ============================== reset ==================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--surface-0);
+  color: var(--text);
+  font-family: var(--font-sans-stack);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--machine);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--machine) 30%, transparent);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface-3);
+  color: var(--text-hi);
+}
+.skip-link:focus-visible {
+  left: var(--s-3);
+  top: var(--s-3);
+}
+
+/* =========================== tri-voice type ============================== */
+
+/* Machine-authored fact — mono, tabular */
+.t-mono {
+  font-family: var(--font-mono-stack);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* LLM narration — serif */
+.t-serif {
+  font-family: var(--font-serif-stack);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* Narrated display / pull-quote */
+.t-serif-display {
+  font-family: var(--font-serif-display-stack);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+/* Eyebrow / lane label */
+.t-label {
+  font-family: var(--font-sans-stack);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.num {
+  font-family: var(--font-mono-stack);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* =========================== shared primitives =========================== */
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono-stack);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 7px 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text-hi);
+  font-family: var(--font-sans-stack);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.btn:hover {
+  background: var(--surface-3);
+}
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Human-lane (disposition) button — amber, grotesque */
+.btn-human {
+  border-color: color-mix(in srgb, var(--human) 45%, var(--line-strong));
+  color: var(--human-text);
+}
+.btn-human:hover {
+  background: color-mix(in srgb, var(--human) 12%, var(--surface-2));
+}
+
+.btn-primary {
+  border-color: color-mix(in srgb, var(--machine) 50%, var(--line-strong));
+  color: var(--machine-text);
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--machine) 10%, var(--surface-2));
+}
+
+input[type="text"],
+input[type="search"],
+textarea,
+select {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  color: var(--text-hi);
+  font-family: var(--font-sans-stack);
+  font-size: 0.875rem;
+  padding: 7px 10px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-lo);
+}
+
+/* ============================ the Wall seam ============================== */
+
+.wall-seam {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  margin: 0;
+}
+.wall-seam-line {
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--wall) 35%, transparent);
+}
+.wall-seam-label {
+  font-family: var(--font-sans-stack);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  white-space: nowrap;
+}
+.wall-seam-label .wall-word {
+  color: var(--wall);
+  animation: wall-breathe 4s ease-in-out infinite;
+}
+@keyframes wall-breathe {
+  0%,
+  100% {
+    text-shadow: 0 0 4px color-mix(in srgb, var(--wall) 25%, transparent);
+    opacity: 1;
+  }
+  50% {
+    text-shadow: 0 0 10px color-mix(in srgb, var(--wall) 55%, transparent);
+    opacity: 0.85;
+  }
+}
+
+/* ============================== skeletons ================================ */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-chip);
+  min-height: 0.9em;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--text-lo) 14%, transparent),
+    transparent
+  );
+  animation: skeleton-sweep 1.4s ease infinite;
+}
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* =========================== reduced motion ============================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

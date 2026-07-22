@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed); falsified RED (drop POST from verb set → 2 failed) → restored byte-identical GREEN; pure write-nothing detector conforms to I4/I6 (channel_id="<METHOD> <route>", no Wall crossing); no protected-path tamper (only collectors/route_gin.py new); discrimination independently verified real.

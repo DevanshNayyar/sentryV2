@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (4 passed); falsified RED→GREEN on BOTH axes (value + reachability) in the unit's own code; Wall respected (pure decide, no Finding write); policy keys ⊆ collector _CONFIG_KEYS; protected paths clean, no fixture/gate weakening.

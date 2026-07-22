@@ -1,0 +1,6 @@
+# Ground-truth fixture for G-CP-DEGRADE. One service in a frontend-less language
+# (Haskell — no Joern CPG frontend). Discovery must record it as a labeled
+# Observation/indeterminate, NEVER drop it silently and NEVER emit a phantom CpgMethod.
+services:
+  legacy:
+    build: ./services/legacy

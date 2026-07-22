@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-XSVC-WEBSOCKET GREEN (3 passed); falsified RED→GREEN on both polarities (constant-channel breaks SILENT, None-recovery breaks FIRE) and restored byte-identical (sha 8d424b38…); pure detector emits nothing (Wall §0), interface matches siblings, schema-conformant; gate/helpers unmodified vs HEAD, no protected-path tamper, hint-cheat ruled out (parses code, not the path hint).

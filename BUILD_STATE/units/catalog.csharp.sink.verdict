@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed); both-polarity falsified RED→GREEN — MD5-drop silences vuln (attribution) and SHA256-catalog fires safe (negative non-vacuous, guards the ruby.sink trap); builder touched only dispatch/catalog_data/ (data-only, no engine/gate/fixture/registry weakening).

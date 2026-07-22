@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-ADAPTER-POLARITY-JAVA GREEN (4 passed); I independently falsified RED→GREEN on both language and known-safe/SILENT axes; I2/I3/I6 + schema (CpgModule.language optional STRING) conformant; builder touched only collectors/joern_adapter.py (gate/fixtures pre-authored, no protected-path tamper, no weakening).

@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-CATALOG-PY-SINK GREEN (2 passed); falsification (md5->sha256) drove BOTH polarities RED then restored GREEN; data-only add inside may_edit, no gate/fixture/schema weakened, Wall intact.

@@ -1,0 +1,15 @@
+{
+  "_note": "PINNED reference fixture for G-FLAGSHIP-REACHABLE-VULN-DEP-E2E. The no-DB substitute for the sentry-reference canon: the PyYAML CVE-2020-14343 CPE facts the flagship verdict joins against. Owner decision (STARTER_PROMPTS.md #1, 2026-07-09): prove the flagship BINDING on the existing CPE decide() path first, injecting the reference as a pinned fixture so the gate stays no-DB / CI-repeatable; the OSV bulk loader that populates sentry-reference for real is a deferred follow-on. Shape mirrors the composite-read `cpe_matches` records decide() consumes (verdict/reachable_vulnerable_dependency.decide + tests/test_verdict_strict_provisional.py). The DISCRIMINATOR is VERSION: reachable_vulnerable_dependency._match_cpe fires only when the dependency version equals the cpe23 version (5.3.1) here — a patched version (e.g. 6.0) does NOT match and stays SILENT. It is NOT a load/safe_load function catalog (that would be the dangerous-sink verdict's job); the flagship fires on a reachable known-vulnerable dependency VERSION for ANY library.",
+  "snapshot_id": "pyyaml-gold-pin",
+  "cpe_matches_by_purl": {
+    "pkg:pypi/pyyaml": [
+      {
+        "cpe23": "cpe:2.3:a:pyyaml:pyyaml:5.3.1:*:*:*:*:*:*:*",
+        "product": "pyyaml",
+        "vendor": "pyyaml",
+        "cve_id": "CVE-2020-14343",
+        "cwe_id": "CWE-502"
+      }
+    ]
+  }
+}

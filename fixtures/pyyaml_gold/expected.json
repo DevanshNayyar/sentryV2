@@ -1,0 +1,38 @@
+{
+  "fixture": "pyyaml_gold",
+  "oracle_tier": 1,
+  "description": "Tier 1 gold case: Python + PyYAML CVE-2020-14343. Public CVE with a clean patch boundary (yaml.load vs yaml.safe_load).",
+  "cve": "CVE-2020-14343",
+  "cwe": ["CWE-502", "CWE-20"],
+  "dependency": {
+    "purl": "pkg:pypi/pyyaml@5.3.1",
+    "name": "PyYAML",
+    "version": "5.3.1",
+    "import_name": "yaml"
+  },
+  "vulnerable_sink": { "module": "yaml", "function": "load" },
+  "safe_alternative": { "module": "yaml", "function": "safe_load" },
+  "entry_points": [
+    { "function": "handle_request", "kind": "http", "exposure": "exposed" }
+  ],
+  "polarities": [
+    {
+      "name": "vulnerable",
+      "target": "vulnerable_target.py",
+      "expected_verdict": "FIRE",
+      "maps_to_invariant": "INV-REACH-POS"
+    },
+    {
+      "name": "patched",
+      "target": "patched_target.py",
+      "expected_verdict": "SILENT",
+      "maps_to_invariant": "INV-REACH-NEG"
+    },
+    {
+      "name": "indeterminate",
+      "target": "indeterminate_target.py",
+      "expected_verdict": "INDETERMINATE",
+      "maps_to_invariant": "INV-FAIL-CLOSED"
+    }
+  ]
+}

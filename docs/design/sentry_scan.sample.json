@@ -1,0 +1,163 @@
+{
+  "_note": "AUTHORITATIVE DATA CONTRACT for the Sentry UI. Every field name and finding_type here is REAL (matches dispatch/driver.py ScanResult/Finding + verdict/registry.py). The reachable_tainted_sink payloads are the true engine output captured from fixtures/java_tier2_gold via driver.findings_for_captured_cpg (finding_type / verdict_query_version / confidence / provenance / evidence / reasons are verbatim). The scan is composed to mirror a real `sentry scan ./VulnerableApp-master` run (14,558 nodes / 17,039 edges; live findings = SQLi + weak-crypto + XXE). Render ONLY fields that exist here — nothing on screen may imply data the Wall does not produce.",
+
+  "scan_id": "44f381fd8741f16630689608c4b6ea88c0dcaf74",
+  "commit_sha": "4f9e2c1",
+  "target": "./VulnerableApp-master",
+  "snapshot_id": "nvd-2026-07-01",
+  "started_at": "2026-07-06T18:44:12Z",
+  "finished_at": "2026-07-06T18:47:26Z",
+  "node_count": 14558,
+  "edge_count": 17039,
+
+  "inventory": {
+    "services": ["ingest-api", "web-gateway", "billing-worker"],
+    "languages": ["java", "python", "javascript", "typescript", "go"],
+    "collectors": [
+      {"group": "static", "name": "Joern · CPG", "facts": 12980},
+      {"group": "static", "name": "OpenGrep", "facts": 3100},
+      {"group": "static", "name": "Semgrep rules", "facts": 2400},
+      {"group": "static", "name": "Route mappers", "facts": 812},
+      {"group": "deps", "name": "Grype", "facts": 1200},
+      {"group": "deps", "name": "OSV", "facts": 903},
+      {"group": "deps", "name": "Syft · SBOM", "facts": 47},
+      {"group": "secrets", "name": "Secret / config", "facts": 18},
+      {"group": "xservice", "name": "HTTP · gRPC · Kafka", "facts": 22}
+    ]
+  },
+
+  "funnel": {
+    "candidate_sinks": 2317,
+    "reachable_or_decidable": 6,
+    "no_finding": 2311,
+    "noise_removed_pct": 96,
+    "by_severity": {"critical": 1, "high": 2, "medium": 1, "low": 1, "indeterminate": 1}
+  },
+
+  "findings": [
+    {
+      "finding_type": "reachable_tainted_sink",
+      "verdict_query_version": "reachable_tainted_sink/v1",
+      "confidence": "provisional",
+      "provenance": "inferred",
+      "scan_id": "44f381fd8741f16630689608c4b6ea88c0dcaf74",
+      "evidence": [["this.jdbc.query", "getCarInformationLevel3:...(java.lang.String)"]],
+      "reasons": ["flows=2", "sources=1", "sinks=1", "tainted_reachable=1"],
+
+      "_ui_display": {
+        "title": "Reachable SQL injection via JdbcTemplate.query",
+        "severity": "critical",
+        "service": "ingest-api",
+        "reachable": true,
+        "reachability_label": "reachable · cross-method",
+        "cwe": "CWE-89",
+        "sink_fqn": "org.springframework.jdbc.core.JdbcTemplate.query",
+        "source_kind": "@RequestParam",
+        "narrator_summary": "A controller endpoint passes an attacker-controlled request parameter through getCarInformationLevel1 → Level2 → Level3 into JdbcTemplate.query without parameterization. Because a static taint path exists from the exposed route to the query sink across three methods, the SQL injection is actually reachable — not merely present.",
+        "disposition": "open",
+        "trace": [
+          {"step": "ENTRYPOINT", "label": "GET /car/{id} (@PathVariable)", "loc": "CarController.java:34", "provenance": "declared"},
+          {"step": "CALL", "label": "getCarInformationLevel1(id)", "loc": "CarService.java:58", "edge": "FLOWS_TO", "provenance": "inferred"},
+          {"step": "CALL", "label": "getCarInformationLevel2(arg)", "loc": "CarService.java:71", "edge": "FLOWS_TO", "provenance": "inferred"},
+          {"step": "CALL", "label": "getCarInformationLevel3(arg)", "loc": "CarService.java:84", "edge": "FLOWS_TO", "provenance": "inferred"},
+          {"step": "SINK", "label": "this.jdbc.query(sql)", "loc": "CarService.java:88", "note": "untrusted → unparameterized query"}
+        ],
+        "provenance_path": ["declared", "inferred", "inferred", "inferred"],
+        "weakest_edge": "inferred"
+      }
+    },
+    {
+      "finding_type": "secret_reachable",
+      "verdict_query_version": "secret_reachable/v1",
+      "confidence": "strict",
+      "provenance": "declared",
+      "scan_id": "44f381fd8741f16630689608c4b6ea88c0dcaf74",
+      "evidence": [["aws_access_key", "config/prod.env:12"]],
+      "reasons": ["secret_class=aws_access_key", "reachable=1"],
+      "_ui_display": {
+        "title": "Live AWS access key committed in config",
+        "severity": "high",
+        "service": "billing-worker",
+        "reachable": null,
+        "reachability_label": "n/a · secret class",
+        "narrator_summary": "A committed value in config/prod.env matches a live-format AWS access key. Rotate the key and purge it from git history.",
+        "disposition": "open"
+      }
+    },
+    {
+      "finding_type": "reachable_dangerous_sink",
+      "verdict_query_version": "reachable_dangerous_sink/v2",
+      "confidence": "strict",
+      "provenance": "declared",
+      "scan_id": "44f381fd8741f16630689608c4b6ea88c0dcaf74",
+      "evidence": [["Cipher.getInstance", "DES/ECB/PKCS5Padding"]],
+      "reasons": ["weak_algorithm=DES", "reachable=1"],
+      "_ui_display": {
+        "title": "Reachable weak cipher (DES/ECB)",
+        "severity": "high",
+        "service": "web-gateway",
+        "reachable": true,
+        "reachability_label": "reachable · 3 hops",
+        "cwe": "CWE-327",
+        "narrator_summary": "A reachable call configures DES in ECB mode — a broken cipher. The argument literal fails the crypto-strength predicate, so this is decided dangerous.",
+        "disposition": "open"
+      }
+    },
+    {
+      "finding_type": "reachable_dangerous_sink",
+      "verdict_query_version": "reachable_dangerous_sink/v2",
+      "confidence": "indeterminate",
+      "provenance": "inferred",
+      "scan_id": "44f381fd8741f16630689608c4b6ea88c0dcaf74",
+      "evidence": [["SAXParser.parse", "external-entity feature unresolved"]],
+      "reasons": ["xxe_guard=unresolved", "dynamic_dispatch=1"],
+      "_ui_display": {
+        "title": "XXE guard indeterminate — fail-closed",
+        "severity": "indeterminate",
+        "service": "notifications",
+        "reachable": null,
+        "reachability_label": "unresolved · dynamic dispatch",
+        "cwe": "CWE-611",
+        "narrator_summary": "The sibling setFeature call that would disable external entities could not be resolved statically. The engine fails closed and flags this for evidence rather than deciding safe.",
+        "disposition": "needs_evidence"
+      }
+    },
+    {
+      "finding_type": "dangerous_config",
+      "verdict_query_version": "dangerous_config/v1",
+      "confidence": "strict",
+      "provenance": "declared",
+      "scan_id": "44f381fd8741f16630689608c4b6ea88c0dcaf74",
+      "evidence": [["DEBUG", "true", "settings.py:5"]],
+      "reasons": ["config_key=DEBUG", "value=true", "env=production"],
+      "_ui_display": {
+        "title": "DEBUG=True in production settings",
+        "severity": "medium",
+        "service": "ingest-api",
+        "reachable": null,
+        "reachability_label": "n/a · config",
+        "cwe": "CWE-489",
+        "narrator_summary": "Framework debug mode leaks stack traces and the secret key to clients in production.",
+        "disposition": "acknowledged"
+      }
+    }
+  ],
+
+  "suppressed_example": {
+    "_note": "Rendered as a SILENT / no-Finding row to prove the value prop: present-but-unreachable writes NOTHING.",
+    "finding_type": "reachable_vulnerable_dependency",
+    "query": "reachable_vulnerable_dependency/v3",
+    "package": "requests 2.20.0",
+    "service": "web-gateway",
+    "reason": "no path reaches a vulnerable sink from any entrypoint — query stayed silent, no Finding written",
+    "state": "suppressed"
+  },
+
+  "telemetry_v3_dormant": {
+    "_note": "v3 (runtime) surface — DESIGNED-IN BUT DORMANT. Show as disabled/'coming' in v1; do not render as live.",
+    "events_ingested_24h": null,
+    "facts_written_24h": null,
+    "verdict_queries": 1409,
+    "collection_errors": 0
+  }
+}

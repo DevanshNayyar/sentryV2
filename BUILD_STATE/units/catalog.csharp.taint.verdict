@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN + independently falsified RED→GREEN (source-removal, distinct from builder); non-vacuous taint-flow negative (sink 4× in both exports, source 0× in safe); data-only under dispatch/catalog_data/, no protected-path/gate/schema tamper, 337 no-DB pass.

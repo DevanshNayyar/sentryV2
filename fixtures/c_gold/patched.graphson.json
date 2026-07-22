@@ -1,0 +1,252 @@
+{
+ "edges": [
+  {
+   "in": 107374182404,
+   "in_label": "METHOD",
+   "label": "CALL",
+   "out": 30064771072,
+   "out_label": "CALL"
+  },
+  {
+   "in": 107374182400,
+   "in_label": "METHOD",
+   "label": "CALL",
+   "out": 30064771073,
+   "out_label": "CALL"
+  },
+  {
+   "in": 30064771072,
+   "in_label": "CALL",
+   "label": "CONTAINS",
+   "out": 107374182400,
+   "out_label": "METHOD"
+  },
+  {
+   "in": 60129542144,
+   "in_label": "FILE",
+   "label": "SOURCE_FILE",
+   "out": 107374182400,
+   "out_label": "METHOD"
+  },
+  {
+   "in": 60129542144,
+   "in_label": "FILE",
+   "label": "SOURCE_FILE",
+   "out": 107374182401,
+   "out_label": "METHOD"
+  },
+  {
+   "in": 30064771073,
+   "in_label": "CALL",
+   "label": "CONTAINS",
+   "out": 107374182402,
+   "out_label": "METHOD"
+  },
+  {
+   "in": 60129542144,
+   "in_label": "FILE",
+   "label": "SOURCE_FILE",
+   "out": 107374182402,
+   "out_label": "METHOD"
+  },
+  {
+   "in": 60129542145,
+   "in_label": "FILE",
+   "label": "SOURCE_FILE",
+   "out": 107374182403,
+   "out_label": "METHOD"
+  }
+ ],
+ "nodes": [
+  {
+   "id": 30064771072,
+   "label": "CALL",
+   "props": {
+    "CODE": "puts(cmd)",
+    "COLUMN_NUMBER": 3,
+    "DISPATCH_TYPE": "STATIC_DISPATCH",
+    "LINE_NUMBER": 4,
+    "METHOD_FULL_NAME": "puts",
+    "NAME": "puts"
+   }
+  },
+  {
+   "id": 30064771073,
+   "label": "CALL",
+   "props": {
+    "CODE": "handle_request(\"x\")",
+    "COLUMN_NUMBER": 17,
+    "DISPATCH_TYPE": "STATIC_DISPATCH",
+    "LINE_NUMBER": 6,
+    "METHOD_FULL_NAME": "handle_request",
+    "NAME": "handle_request"
+   }
+  },
+  {
+   "id": 60129542144,
+   "label": "FILE",
+   "props": {
+    "NAME": "main.c"
+   }
+  },
+  {
+   "id": 60129542145,
+   "label": "FILE",
+   "props": {
+    "NAME": "<includes>"
+   }
+  },
+  {
+   "id": 60129542146,
+   "label": "FILE",
+   "props": {
+    "NAME": "<unknown>"
+   }
+  },
+  {
+   "id": 73014444032,
+   "label": "IMPORT",
+   "props": {
+    "CODE": "#include <stdlib.h>",
+    "IMPORTED_AS": "stdlib.h",
+    "IMPORTED_ENTITY": "stdlib.h",
+    "LINE_NUMBER": 1
+   }
+  },
+  {
+   "id": 73014444033,
+   "label": "IMPORT",
+   "props": {
+    "CODE": "#include <stdio.h>",
+    "IMPORTED_AS": "stdio.h",
+    "IMPORTED_ENTITY": "stdio.h",
+    "LINE_NUMBER": 2
+   }
+  },
+  {
+   "id": 107374182400,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "main.c",
+    "FULL_NAME": "handle_request",
+    "IS_EXTERNAL": false,
+    "LINE_NUMBER": 3,
+    "NAME": "handle_request"
+   }
+  },
+  {
+   "id": 107374182401,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "main.c",
+    "FULL_NAME": "main.c:<global>",
+    "IS_EXTERNAL": false,
+    "LINE_NUMBER": 1,
+    "NAME": "<global>"
+   }
+  },
+  {
+   "id": 107374182402,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "main.c",
+    "FULL_NAME": "main",
+    "IS_EXTERNAL": false,
+    "LINE_NUMBER": 6,
+    "NAME": "main"
+   }
+  },
+  {
+   "id": 107374182403,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "<includes>",
+    "FULL_NAME": "<includes>:<global>",
+    "IS_EXTERNAL": false,
+    "LINE_NUMBER": 1,
+    "NAME": "<global>"
+   }
+  },
+  {
+   "id": 107374182404,
+   "label": "METHOD",
+   "props": {
+    "FILENAME": "<empty>",
+    "FULL_NAME": "puts",
+    "IS_EXTERNAL": true,
+    "LINE_NUMBER": null,
+    "NAME": "puts"
+   }
+  },
+  {
+   "id": 111669149696,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "const char *cmd",
+    "INDEX": 1,
+    "LINE_NUMBER": 3,
+    "NAME": "cmd"
+   }
+  },
+  {
+   "id": 111669149697,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "void",
+    "INDEX": 1,
+    "LINE_NUMBER": 6,
+    "NAME": ""
+   }
+  },
+  {
+   "id": 111669149698,
+   "label": "METHOD_PARAMETER_IN",
+   "props": {
+    "CODE": "p1",
+    "INDEX": 1,
+    "LINE_NUMBER": null,
+    "NAME": "p1"
+   }
+  },
+  {
+   "id": 124554051584,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": 3
+   }
+  },
+  {
+   "id": 124554051585,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": 6
+   }
+  },
+  {
+   "id": 124554051586,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": 1
+   }
+  },
+  {
+   "id": 124554051587,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": 1
+   }
+  },
+  {
+   "id": 124554051588,
+   "label": "METHOD_RETURN",
+   "props": {
+    "CODE": "RET",
+    "LINE_NUMBER": null
+   }
+  }
+ ]
+}

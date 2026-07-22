@@ -1,0 +1,263 @@
+/* §8 primitives — every class keyed to a token lane. Imported once in layout. */
+
+/* ----------------------------- LaneLabel ------------------------------- */
+
+.lane-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-sans-stack);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.lane-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.lane-label[data-lane="machine"] {
+  color: var(--machine-text);
+}
+.lane-label[data-lane="narrated"] {
+  color: var(--narrated-text);
+}
+.lane-label[data-lane="human"] {
+  color: var(--human-text);
+}
+.lane-label .lane-label-sub {
+  color: var(--text-lo);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------- FindingTypeTag ---------------------------- */
+
+.finding-type-tag {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+  color: var(--machine-text);
+  white-space: nowrap;
+}
+
+/* ----------------------------- SeverityChip ---------------------------- */
+
+.sev-chip {
+  border: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.sev-chip[data-sev="critical"] {
+  color: var(--sev-critical);
+  background: color-mix(in srgb, var(--sev-critical) 14%, transparent);
+}
+.sev-chip[data-sev="high"] {
+  color: var(--sev-high);
+  background: color-mix(in srgb, var(--sev-high) 14%, transparent);
+}
+.sev-chip[data-sev="medium"] {
+  color: var(--sev-medium);
+  background: color-mix(in srgb, var(--sev-medium) 14%, transparent);
+}
+.sev-chip[data-sev="low"] {
+  color: var(--sev-low);
+  background: color-mix(in srgb, var(--sev-low) 16%, transparent);
+}
+.sev-chip[data-sev="indeterminate"] {
+  color: var(--sev-indeterminate);
+  background: color-mix(in srgb, var(--sev-indeterminate) 14%, transparent);
+}
+:root[data-theme="light"] .sev-chip[data-sev] {
+  /* on paper, tint alone is too faint — keep the label dark */
+  filter: saturate(1.1);
+}
+
+/* --------------------------- ProvenanceChip ---------------------------- */
+
+.prov-chip[data-prov="proven"] {
+  color: var(--prov-proven);
+  border-color: color-mix(in srgb, var(--prov-proven) 45%, var(--line));
+}
+.prov-chip[data-prov="declared"] {
+  color: var(--prov-declared);
+  border-color: color-mix(in srgb, var(--prov-declared) 45%, var(--line));
+}
+.prov-chip[data-prov="inferred"] {
+  color: var(--prov-inferred-text);
+  border-color: color-mix(in srgb, var(--prov-inferred) 55%, var(--line));
+}
+.prov-chip[data-prov="human"] {
+  color: var(--human-text);
+  border-color: color-mix(in srgb, var(--prov-human) 45%, var(--line));
+}
+:root[data-theme="light"] .prov-chip[data-prov="proven"] {
+  color: var(--machine-text);
+}
+:root[data-theme="light"] .prov-chip[data-prov="declared"] {
+  color: #21618f;
+}
+
+/* --------------------------- ProvenanceRamp ---------------------------- */
+
+.prov-ramp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.prov-ramp-arrow {
+  color: var(--text-lo);
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+}
+.prov-ramp .prov-chip[data-weakest="true"] {
+  box-shadow: 0 0 0 1px var(--prov-inferred),
+    0 0 10px color-mix(in srgb, var(--prov-inferred) 45%, transparent);
+}
+.prov-ramp-weakest-note {
+  font-family: var(--font-mono-stack);
+  font-size: 0.6875rem;
+  color: var(--prov-inferred-text);
+  white-space: nowrap;
+}
+
+/* --------------------------- ConfidenceMeter --------------------------- */
+
+.conf-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.conf-meter-track {
+  width: 64px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  flex: none;
+}
+.conf-meter-fill {
+  height: 100%;
+}
+.conf-meter[data-conf="strict"] .conf-meter-fill {
+  width: 100%;
+  background: var(--machine);
+}
+.conf-meter[data-conf="provisional"] .conf-meter-fill {
+  width: 62%;
+  background: linear-gradient(90deg, var(--machine), var(--prov-inferred));
+}
+.conf-meter[data-conf="indeterminate"] .conf-meter-fill {
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--sev-indeterminate) 65%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+}
+.conf-meter-label {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+}
+.conf-meter[data-conf="strict"] .conf-meter-label {
+  color: var(--machine-text);
+}
+.conf-meter[data-conf="provisional"] .conf-meter-label {
+  color: var(--prov-inferred-text);
+}
+.conf-meter[data-conf="indeterminate"] .conf-meter-label {
+  color: var(--sev-indeterminate);
+}
+
+/* -------------------------- ReachabilityBadge -------------------------- */
+
+.reach-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.reach-badge[data-state="reachable"] {
+  color: var(--machine-text);
+}
+.reach-badge[data-state="reachable"] .reach-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--reachable);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--reachable) 60%, transparent);
+}
+.reach-badge[data-state="na"] {
+  color: var(--text-lo);
+}
+.reach-badge[data-state="unresolved"] {
+  color: var(--sev-indeterminate);
+}
+.reach-badge[data-state="silent"] {
+  color: var(--sev-suppressed);
+}
+
+/* ----------------------------- CitationChip ---------------------------- */
+
+.citation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid color-mix(in srgb, var(--machine) 35%, var(--line));
+  background: color-mix(in srgb, var(--machine) 7%, transparent);
+  color: var(--machine-text);
+  font-family: var(--font-mono-stack);
+  font-size: 0.6875rem;
+  line-height: 1.7;
+  white-space: nowrap;
+  transition: background 120ms ease;
+}
+a.citation-chip:hover {
+  background: color-mix(in srgb, var(--machine) 15%, transparent);
+}
+
+/* ------------------------------- states -------------------------------- */
+
+.state-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  align-items: flex-start;
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+.state-card h3 {
+  color: var(--text-hi);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.state-card p {
+  font-size: 0.875rem;
+  color: var(--text);
+  max-width: 52ch;
+}
+.state-card .state-meta {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+}
+.state-card[data-kind="error"] {
+  border-color: color-mix(in srgb, var(--sev-critical) 35%, var(--line));
+}
+.state-card[data-kind="indeterminate"] {
+  border-color: color-mix(in srgb, var(--sev-indeterminate) 40%, var(--line));
+}

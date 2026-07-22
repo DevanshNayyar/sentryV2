@@ -1,0 +1,5 @@
+# Sentry v2 — runnable gate + collectors. Pin minor ranges; lock exact in prod.
+pytest>=8.0
+PyYAML>=6.0          # gate harness reads docs_index.yaml / gate_registry.yaml / build_plan.yaml
+neo4j>=5.26          # driver for the graph/fact gates (skipped cleanly when no bolt connection)
+packaging>=23.0      # PEP 440 version ordering for the purl-native containment join (verdict/purl_match.py, S2)

@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-DEP-TRIVY GREEN (3 passed) + falsifiable RED->GREEN both polarities; ConfigItem schema-conformant, no Finding (Wall), no protected-path tamper (collector-only, gate/fixtures unchanged from 3cc2652).

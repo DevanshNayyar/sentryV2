@@ -1,0 +1,726 @@
+{
+  "edges": [
+    {
+      "in": 107374182411,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771072,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182403,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771073,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182410,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771074,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182409,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771075,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182411,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771076,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182408,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771077,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182406,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771078,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182405,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771079,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182407,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771080,
+      "out_label": "CALL"
+    },
+    {
+      "in": 107374182404,
+      "in_label": "METHOD",
+      "label": "CALL",
+      "out": 30064771081,
+      "out_label": "CALL"
+    },
+    {
+      "in": 30064771072,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771076,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771078,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771073,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771077,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771079,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771074,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771075,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 60129542146,
+      "in_label": "FILE",
+      "label": "SOURCE_FILE",
+      "out": 107374182400,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771080,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182401,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 30064771081,
+      "in_label": "CALL",
+      "label": "CONTAINS",
+      "out": 107374182401,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 60129542146,
+      "in_label": "FILE",
+      "label": "SOURCE_FILE",
+      "out": 107374182401,
+      "out_label": "METHOD"
+    },
+    {
+      "in": 60129542146,
+      "in_label": "FILE",
+      "label": "SOURCE_FILE",
+      "out": 107374182402,
+      "out_label": "METHOD"
+    }
+  ],
+  "nodes": [
+    {
+      "id": 30064771072,
+      "label": "CALL",
+      "props": {
+        "CODE": "name := r.URL.Query().Get(\"cmd\")",
+        "COLUMN_NUMBER": 10,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 12,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment"
+      }
+    },
+    {
+      "id": 30064771073,
+      "label": "CALL",
+      "props": {
+        "CODE": "r.URL.Query().Get(\"cmd\")",
+        "COLUMN_NUMBER": 10,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 12,
+        "METHOD_FULL_NAME": "net/http.Request.URL.<FieldAccess>.<unknown>.Query.<ReturnType>.<unknown>.Get",
+        "NAME": "Get"
+      }
+    },
+    {
+      "id": 30064771074,
+      "label": "CALL",
+      "props": {
+        "CODE": "r.URL.Query()",
+        "COLUMN_NUMBER": 10,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 12,
+        "METHOD_FULL_NAME": "net/http.Request.URL.<FieldAccess>.<unknown>.Query",
+        "NAME": "Query"
+      }
+    },
+    {
+      "id": 30064771075,
+      "label": "CALL",
+      "props": {
+        "CODE": "r.URL",
+        "COLUMN_NUMBER": 10,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 12,
+        "METHOD_FULL_NAME": "<operator>.fieldAccess",
+        "NAME": "<operator>.fieldAccess"
+      }
+    },
+    {
+      "id": 30064771076,
+      "label": "CALL",
+      "props": {
+        "CODE": "path, _ := exec.LookPath(name)",
+        "COLUMN_NUMBER": 13,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 13,
+        "METHOD_FULL_NAME": "<operator>.assignment",
+        "NAME": "<operator>.assignment"
+      }
+    },
+    {
+      "id": 30064771077,
+      "label": "CALL",
+      "props": {
+        "CODE": "exec.LookPath(name)",
+        "COLUMN_NUMBER": 13,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 13,
+        "METHOD_FULL_NAME": "os/exec.LookPath",
+        "NAME": "LookPath"
+      }
+    },
+    {
+      "id": 30064771078,
+      "label": "CALL",
+      "props": {
+        "CODE": "w.Write([]byte(path))",
+        "COLUMN_NUMBER": 2,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 14,
+        "METHOD_FULL_NAME": "net/http.ResponseWriter.Write",
+        "NAME": "Write"
+      }
+    },
+    {
+      "id": 30064771079,
+      "label": "CALL",
+      "props": {
+        "CODE": "[]byte(path)",
+        "COLUMN_NUMBER": 10,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 14,
+        "METHOD_FULL_NAME": "main.",
+        "NAME": ""
+      }
+    },
+    {
+      "id": 30064771080,
+      "label": "CALL",
+      "props": {
+        "CODE": "http.HandleFunc(\"/run\", handleRequest)",
+        "COLUMN_NUMBER": 2,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 18,
+        "METHOD_FULL_NAME": "net/http.HandleFunc",
+        "NAME": "HandleFunc"
+      }
+    },
+    {
+      "id": 30064771081,
+      "label": "CALL",
+      "props": {
+        "CODE": "http.ListenAndServe(\":8080\", nil)",
+        "COLUMN_NUMBER": 2,
+        "DISPATCH_TYPE": "STATIC_DISPATCH",
+        "LINE_NUMBER": 19,
+        "METHOD_FULL_NAME": "net/http.ListenAndServe",
+        "NAME": "ListenAndServe"
+      }
+    },
+    {
+      "id": 60129542144,
+      "label": "FILE",
+      "props": {
+        "NAME": "<unknown>"
+      }
+    },
+    {
+      "id": 60129542145,
+      "label": "FILE",
+      "props": {
+        "NAME": "/"
+      }
+    },
+    {
+      "id": 60129542146,
+      "label": "FILE",
+      "props": {
+        "NAME": "main.go"
+      }
+    },
+    {
+      "id": 73014444032,
+      "label": "IMPORT",
+      "props": {
+        "CODE": "import http net/http",
+        "IMPORTED_AS": "http",
+        "IMPORTED_ENTITY": "net/http",
+        "LINE_NUMBER": 7
+      }
+    },
+    {
+      "id": 73014444033,
+      "label": "IMPORT",
+      "props": {
+        "CODE": "import exec os/exec",
+        "IMPORTED_AS": "exec",
+        "IMPORTED_ENTITY": "os/exec",
+        "LINE_NUMBER": 8
+      }
+    },
+    {
+      "id": 107374182400,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "main.go",
+        "FULL_NAME": "main.handleRequest",
+        "IS_EXTERNAL": false,
+        "LINE_NUMBER": 11,
+        "NAME": "handleRequest"
+      }
+    },
+    {
+      "id": 107374182401,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "main.go",
+        "FULL_NAME": "main.main",
+        "IS_EXTERNAL": false,
+        "LINE_NUMBER": 17,
+        "NAME": "main"
+      }
+    },
+    {
+      "id": 107374182402,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "main.go",
+        "FULL_NAME": "main.go:main.main.go",
+        "IS_EXTERNAL": false,
+        "LINE_NUMBER": 4,
+        "NAME": "main.main.go"
+      }
+    },
+    {
+      "id": 107374182403,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "net/http.Request.URL.<FieldAccess>.<unknown>.Query.<ReturnType>.<unknown>.Get",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "Get"
+      }
+    },
+    {
+      "id": 107374182404,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "net/http.ListenAndServe",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "ListenAndServe"
+      }
+    },
+    {
+      "id": 107374182405,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "main.",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": ""
+      }
+    },
+    {
+      "id": 107374182406,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "net/http.ResponseWriter.Write",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "Write"
+      }
+    },
+    {
+      "id": 107374182407,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "net/http.HandleFunc",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "HandleFunc"
+      }
+    },
+    {
+      "id": 107374182408,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "os/exec.LookPath",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "LookPath"
+      }
+    },
+    {
+      "id": 107374182409,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "<operator>.fieldAccess",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "<operator>.fieldAccess"
+      }
+    },
+    {
+      "id": 107374182410,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "net/http.Request.URL.<FieldAccess>.<unknown>.Query",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "Query"
+      }
+    },
+    {
+      "id": 107374182411,
+      "label": "METHOD",
+      "props": {
+        "FILENAME": "<empty>",
+        "FULL_NAME": "<operator>.assignment",
+        "IS_EXTERNAL": true,
+        "LINE_NUMBER": null,
+        "NAME": "<operator>.assignment"
+      }
+    },
+    {
+      "id": 111669149696,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "w http.ResponseWriter",
+        "INDEX": 1,
+        "LINE_NUMBER": 11,
+        "NAME": "w"
+      }
+    },
+    {
+      "id": 111669149697,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "r *http.Request",
+        "INDEX": 2,
+        "LINE_NUMBER": 11,
+        "NAME": "r"
+      }
+    },
+    {
+      "id": 111669149698,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p0",
+        "INDEX": 0,
+        "LINE_NUMBER": null,
+        "NAME": "p0"
+      }
+    },
+    {
+      "id": 111669149699,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149700,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149701,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p2",
+        "INDEX": 2,
+        "LINE_NUMBER": null,
+        "NAME": "p2"
+      }
+    },
+    {
+      "id": 111669149702,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149703,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p0",
+        "INDEX": 0,
+        "LINE_NUMBER": null,
+        "NAME": "p0"
+      }
+    },
+    {
+      "id": 111669149704,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149705,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149706,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p2",
+        "INDEX": 2,
+        "LINE_NUMBER": null,
+        "NAME": "p2"
+      }
+    },
+    {
+      "id": 111669149707,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149708,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149709,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p2",
+        "INDEX": 2,
+        "LINE_NUMBER": null,
+        "NAME": "p2"
+      }
+    },
+    {
+      "id": 111669149710,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p0",
+        "INDEX": 0,
+        "LINE_NUMBER": null,
+        "NAME": "p0"
+      }
+    },
+    {
+      "id": 111669149711,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p1",
+        "INDEX": 1,
+        "LINE_NUMBER": null,
+        "NAME": "p1"
+      }
+    },
+    {
+      "id": 111669149712,
+      "label": "METHOD_PARAMETER_IN",
+      "props": {
+        "CODE": "p2",
+        "INDEX": 2,
+        "LINE_NUMBER": null,
+        "NAME": "p2"
+      }
+    },
+    {
+      "id": 124554051584,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": 11
+      }
+    },
+    {
+      "id": 124554051585,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": 17
+      }
+    },
+    {
+      "id": 124554051586,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": 4
+      }
+    },
+    {
+      "id": 124554051587,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051588,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051589,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051590,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051591,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051592,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051593,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051594,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    },
+    {
+      "id": 124554051595,
+      "label": "METHOD_RETURN",
+      "props": {
+        "CODE": "RET",
+        "LINE_NUMBER": null
+      }
+    }
+  ]
+}

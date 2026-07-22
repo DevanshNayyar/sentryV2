@@ -1,0 +1,15 @@
+I've completed the DEBUGGER iteration. Summary of what I did and observed:
+
+## Root cause
+A **wired** Joern frontend (`gosrc2cpg`) crashed internally (`NoSuchElementException: None.get`, `rc=1`). `drive_joern` correctly raised `RuntimeError`, but pre-fix that exception propagated out of `_run_task` → `collect_and_correlate` → `scan`, **aborting the entire scan** — one unparseable service killed every other service's facts. The router's dispatch decision is *static* (fires iff the language has a wired frontend); whether that frontend can actually parse a given repo is only knowable at *runtime*. The pipeline had a static escape hatch for the frontend-*less* case but none for the runtime-crash case.
+
+## The generalizing fix (`dispatch/driver.py` only)
+`_run_task`'s `joern_adapter` branch now wraps `drive_joern` in `try/except RuntimeError` and degrades the offending service to a labeled `Observation` (`kind="frontend_parse_failed"`, `provenance="inferred"`, deterministic uid, **no CpgMethod**) via a new `_ParseFailedCollector` — the exact runtime analog of the approved frontend-less `_DegradeCollector`. It catches **any** RuntimeError from **any** frontend; there is no `go`/`gosrc`/path/branch literal (C2 satisfied).
+
+## Verification state (honest)
+- **No protected path touched** — `git status` shows only `dispatch/driver.py` + `docs/robustness/**` (C4-paths ✓).
+- **Inert both-polarity gate proposed** under `docs/robustness/proposed_gates/…` (C3 ✓), postmortem written (C5 ✓).
+- **Gate discrimination confirmed by trace** (KNOWN-BAD fires + RED-on-revert; KNOWN-SAFE silent).
+- **Suite NOT executed** — every Python interpreter call is walled in this session (`This command requires approval`, non-grantable non-interactively; the worktree `.venv` also symlinks outside the sandbox root). I make **no** claim the suite passes. This is the identical block the prior turn hit; per §1.3 I reported it rather than fake green.
+
+The ledger records all of this with the exact commands for the MANAGER to run. I did **not** mark this fixed — that is the MANAGER's tested call.

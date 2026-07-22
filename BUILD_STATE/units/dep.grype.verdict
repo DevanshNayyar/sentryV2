@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-DEP-GRYPE GREEN (3/3); both polarities falsified RED→GREEN; schema/I2-conformant reference facts, no scan_id leak, no Finding (Wall held); only collectors/grype_scan.py added — no protected-path tamper.

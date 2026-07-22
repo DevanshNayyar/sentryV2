@@ -1,0 +1,223 @@
+/* Reachability graph canvas (S4) — everything here is below the Wall. */
+
+.gv {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-5) var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.gv-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.gv-title {
+  color: var(--text-hi);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.gv-head .gv-actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--s-2);
+}
+
+.gv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.gv-canvas-card {
+  border: 1px solid color-mix(in srgb, var(--machine) 25%, var(--line));
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--machine) 4%, transparent),
+      transparent 60%
+    ),
+    var(--surface-1);
+  overflow: hidden;
+  position: relative;
+}
+
+.gv-svg {
+  display: block;
+  width: 100%;
+  height: 460px;
+  cursor: grab;
+  touch-action: none;
+}
+.gv-svg:active {
+  cursor: grabbing;
+}
+
+.gv-zoom {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  display: flex;
+  gap: var(--s-1);
+}
+.gv-zoom button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-chip);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono-stack);
+  font-size: 0.875rem;
+}
+.gv-zoom button:hover {
+  background: var(--surface-3);
+  color: var(--text-hi);
+}
+
+.gv-status {
+  position: absolute;
+  left: var(--s-3);
+  bottom: var(--s-3);
+  right: var(--s-3);
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+  pointer-events: none;
+}
+
+/* nodes */
+.gnode rect {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  rx: 6;
+}
+.gnode:hover rect,
+.gnode:focus-visible rect {
+  stroke: var(--machine);
+}
+.gnode[data-selected="true"] rect {
+  stroke: var(--machine);
+  stroke-width: 1.5;
+}
+.gnode[data-kind="ENTRYPOINT"] rect {
+  stroke: color-mix(in srgb, var(--machine) 70%, var(--line-strong));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--machine) 45%, transparent));
+}
+.gnode[data-kind="SINK"] rect {
+  stroke: color-mix(in srgb, var(--sev-critical) 60%, var(--line-strong));
+}
+.gnode[data-kind="CWE"] rect {
+  stroke-dasharray: 4 3;
+}
+.gnode .g-kind {
+  font-family: var(--font-mono-stack);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  fill: var(--text-lo);
+  text-transform: uppercase;
+}
+.gnode[data-kind="ENTRYPOINT"] .g-kind {
+  fill: var(--machine-text);
+}
+.gnode[data-kind="SINK"] .g-kind {
+  fill: var(--sev-critical);
+}
+.gnode .g-label {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  fill: var(--text-hi);
+}
+.gnode .g-loc {
+  font-family: var(--font-mono-stack);
+  font-size: 9px;
+  fill: var(--text-lo);
+}
+.gnode {
+  cursor: pointer;
+  outline: none;
+}
+
+/* edges */
+.gedge path {
+  fill: none;
+  stroke-width: 1.5;
+}
+.gedge[data-weakest="true"] path {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--prov-inferred) 70%, transparent));
+  stroke-width: 2;
+}
+.gedge .ge-label {
+  font-family: var(--font-mono-stack);
+  font-size: 9.5px;
+  fill: var(--text-lo);
+}
+.gedge .ge-prov {
+  font-family: var(--font-mono-stack);
+  font-size: 9px;
+}
+.gedge:hover path {
+  stroke-width: 2.5;
+}
+
+/* facts panel */
+.gv-facts {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  position: sticky;
+  top: 64px;
+}
+.gv-facts-empty {
+  color: var(--text-lo);
+  font-size: 0.8125rem;
+}
+.gv-fact-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: var(--s-2);
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  align-items: baseline;
+}
+.gv-fact-row .k {
+  color: var(--text-lo);
+}
+.gv-fact-row .v {
+  color: var(--text-hi);
+  overflow-wrap: anywhere;
+}
+
+.gv-foot {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  flex-wrap: wrap;
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  color: var(--text-lo);
+}
+
+@media (max-width: 980px) {
+  .gv-body {
+    grid-template-columns: 1fr;
+  }
+  .gv-facts {
+    position: static;
+  }
+}

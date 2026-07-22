@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (3 passed); RED→GREEN falsified both polarities (constant-channel breaks SILENT, dropped-recovery breaks FIRE, restored byte-identical); pure detector writes nothing (I4/§0), signatures match the immutable gate, no protected-path/fixture tampering.

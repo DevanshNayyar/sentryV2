@@ -1,0 +1,17 @@
+I've completed the debugger iteration. Summary of what I did:
+
+## Root cause (the CLASS)
+The scan front door dispatches a `dependency_collector` task; `dispatch/driver._resolve_sbom` returns a plain **`str`** (`os.path.join(ctx.root, "sbom.json")`), which was passed straight to `DependencyCollector.collect`, whose body called `sbom_path.read_text()` — but a `str` has no `.read_text()`. Every peer collector already wraps `Path(x).read_text()`; this one was the odd one out. Fixing that then exposed the **next crash on the same defect surface**: the owner repo ships no `sbom.json`, so the read raised `FileNotFoundError` on the synthesized conventional path — an optional SBOM must be *honest absence*, not a crash.
+
+## Generalizing fix (allowed paths only, no per-repo literal)
+- **`collectors/dependency_collector.py`** — coerce to `Path` at the boundary (peer idiom) so it accepts str *or* Path; then `if not sbom_path.is_file(): return self.batch()` → honest absence on a missing SBOM. A present-but-corrupt SBOM still fails closed at `json.loads`.
+- **`collectors/cpg_adapter.py`** + **`collectors/secret_config.py`** — same boundary coercion, closing the whole class across the collector surface.
+- Absence-tolerance lives in the collector, **not** `_run_task` — because the protected Seam-A gate `G-CP-CORRELATE-MIN` spies the collector and requires a dep task to actually invoke it (a dispatch-level skip guard broke that gate; I reverted `dispatch/driver.py` to unchanged).
+
+## Evidence
+- Proposed inert both-polarity gate at `docs/robustness/proposed_gates/…py` — **discrimination proven**: went RED with the exact `AttributeError` on a reverted coercion, GREEN when restored.
+- Full no-db suite: **239 passed, 19 deselected**.
+- Live acceptance scan of the owner repo now completes end-to-end and extracts something (both live-scan tests PASSED) — the original failure no longer reproduces.
+- `git status` confirms only `collectors/` + `docs/robustness/` changed; no protected path touched.
+
+Postmortem and ledger section written. Stopping here — the MANAGER tests next.

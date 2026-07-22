@@ -1,0 +1,2 @@
+ACCEPT
+Gate 4/4 GREEN; independently falsified RED→GREEN on both axes (arg + reachability); Seam B registry resolves the verdict; the Wall respected (pure predicate, no fact/verdict written); gate & gate_registry.yaml unmodified by builder — no weakening.

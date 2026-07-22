@@ -1,0 +1,2 @@
+ACCEPT
+Re-authored string-arg fixture resolves the prior symbol-presence REJECT: gate green (2 passed), negative proven NON-vacuous (safe SHA256 yields the same digest.Digest.hexdigest candidate/key, silent only via the reused _message_digest_is_safe predicate) and falsifies RED-on-defect (drop predicate → safe wrongly FIRES); data-only under the writable path, gate/fixtures/engine/registry untouched, key not over-broad.

@@ -1,0 +1,2 @@
+ACCEPT
+Gate G-ADAPTER-POLARITY-JAVASCRIPT GREEN (4 passed), RED→GREEN falsified on both language and SILENT-discrimination axes, I2/I3+CpgModule.language schema-conformant (no widening), and no protected-path tamper (tests/fixtures/registry/schema clean).

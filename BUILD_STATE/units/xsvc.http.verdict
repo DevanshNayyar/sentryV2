@@ -1,0 +1,2 @@
+ACCEPT
+G-XSVC-HTTP GREEN (3 passed); falsified RED→GREEN on BOTH polarities (constant-channel breaks SILENT, dropped-route breaks FIRE); detector writes nothing (Wall §0), channel_id parity with route detectors (I4); no builder tampering of tests/gate/schema/fixtures (git-verified at bd861c3).

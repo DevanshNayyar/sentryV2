@@ -1,0 +1,1221 @@
+# Doc 12 companion — Gate Registry.
+# The authoritative list of gates. Each gate maps to a test selector, the schema
+# invariants it covers, the marker that scopes when it runs, and its pass
+# criterion. The loop (Doc 13) targets a gate by its `selector`. A test that
+# requires the live Neo4j stack carries marker `neo4j` and is skipped when no bolt
+# connection is available (so the runnable subset always runs in CI / locally).
+
+schema_source: schema/schema.json
+
+markers:
+  neo4j: "requires the infra/ Neo4j stack up (skipped if no bolt connection)"
+  phase_0: "environment smoke (Doc 3 s10)"
+  phase_1: "stores (Docs 4-6)"
+  phase_2: "collectors (Docs 7-10)"
+
+gates:
+
+  - id: G-SCHEMA-WELLFORMED
+    selector: 'tests/test_schema_conformance.py'
+    runs_without_db: true
+    covers: [schema-structural-integrity]
+    asserts: >
+      schema.json is internally consistent: every node has a node_key and a
+      database; every node/edge provenance is within the provenance enum; every
+      relationship from/to references a defined node label; the bridge and the
+      four zero-rows-without edges exist; all 10 validation_invariants are declared.
+    pass_when: "pytest exit 0"
+
+  - id: G-FIXTURE-POLARITY
+    selector: 'tests/test_fixture_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The reachability oracle FIRES on the known-bad fixture and stays SILENT on
+      the known-safe fixture, per each fixture's declared expected.json. Both
+      polarities required; a positive-only pass is a fail.
+    pass_when: "pytest exit 0 (both polarities match expected)"
+
+  - id: G-ADAPTER-POLARITY
+    selector: 'tests/test_joern_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The Joern-backed CPG adapter (collectors/joern_adapter.py) — NOT the AST oracle —
+      preserves the discriminating sink hop through its deterministic Joern->canonical
+      normalize. Over the CAPTURED gold exports fixtures/pyyaml_gold/{vulnerable,patched}.
+      graphson.json (real joern-parse/joern-export output, JVM-free), the emitted-edge walk
+      FIRES on vulnerable (resolves yaml.load) and stays SILENT on patched (resolves
+      yaml.safe_load, short name != 'load'). Both polarities required; a positive-only pass
+      is a fail. Unlike G-FIXTURE-POLARITY this gate runs the adapter code, so sabotaging the
+      adapter (drop RESOLVES_TO, mis-name the hop) turns it RED — the falsifiability the
+      2026-07-01 reviewer REJECT required. Walk + expectations live in tests/ (immutable to
+      the builder); the adapter is the only editable code in the loop.
+    pass_when: "pytest exit 0 (vulnerable FIRES, patched SILENT, both required)"
+
+  - id: G-ADAPTER-POLARITY-GO
+    selector: 'tests/test_go_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The Joern-backed CPG adapter (collectors/joern_adapter.py) normalize preserves the
+      discriminating sink hop over CAPTURED gosrc2cpg exports fixtures/go_gold/{vulnerable,
+      patched}.graphson.json (real joern-parse --language golang / joern-export, JVM-free): the
+      emitted-edge walk FIRES on vulnerable (resolves os/exec.Command) and stays SILENT on
+      patched (resolves os/exec.LookPath, short name != 'Command'). Additionally the adapter
+      must tag emitted CpgModule nodes with the source language ('go'), not a hardcoded
+      'python' — RED until spine.joern-adapter threads the language through. Both polarities
+      required; runs the unit's own code so sabotaging the normalize (drop RESOLVES_TO,
+      mis-name the hop, drop the language) turns it RED (the falsifiability the 2026-07-01
+      reviewer REJECT required). Walk + expectations live in tests/ (immutable to the builder).
+    pass_when: "pytest exit 0 (vulnerable FIRES os/exec.Command, patched SILENT, modules tagged 'go')"
+
+  - id: G-ADAPTER-POLARITY-JAVA
+    selector: 'tests/test_java_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      joern_adapter.normalize over CAPTURED javasrc2cpg exports fixtures/java_gold/{vulnerable,
+      patched}.graphson.json: FIRES on vulnerable (resolves java.lang.Runtime.exec) and stays
+      SILENT on patched (resolves java.lang.Runtime.gc, short name != 'exec'); emitted CpgModule
+      tagged language='java' (RED until spine.joern-adapter is language-aware). Both polarities
+      required; runs the unit's own code (sabotage normalize -> RED).
+    pass_when: "pytest exit 0 (vulnerable FIRES Runtime.exec, patched SILENT, module tagged 'java')"
+
+  - id: G-ADAPTER-POLARITY-JAVASCRIPT
+    selector: 'tests/test_javascript_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      joern_adapter.normalize over CAPTURED jssrc2cpg exports fixtures/js_gold/{vulnerable,
+      patched}.graphson.json: FIRES on vulnerable (resolves child_process.exec) and stays SILENT
+      on patched (resolves child_process.execFile, short name != 'exec'); emitted CpgModule tagged
+      language='javascript' (RED until spine.joern-adapter is language-aware). Both polarities
+      required; runs the unit's own code (sabotage normalize -> RED).
+    pass_when: "pytest exit 0 (vulnerable FIRES child_process.exec, patched SILENT, module tagged 'javascript')"
+
+  # --- per-protocol cross-service channel-recovery gates (cross_service track) ---
+  # Each drives the REAL Correlator over the two-service shadow (tests/_xsvc_helpers.py) with
+  # channels RECOVERED by the unit's detector (collectors/xsvc_<proto>.py). RED (ModuleNotFound)
+  # until the detector exists; both polarities so a constant-channel cheat fails the SILENT case.
+  - id: G-XSVC-HTTP
+    selector: 'tests/test_xsvc_http.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "xsvc_http recovers matching channel_id for same method+route (FIRE across boundary), non-matching for a different route (SILENT); both required."
+    pass_when: "pytest exit 0"
+  - id: G-XSVC-GRPC
+    selector: 'tests/test_xsvc_grpc.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "xsvc_grpc recovers matching channel_id for the same package.Service/Method (FIRE), non-matching for a different rpc (SILENT); both required."
+    pass_when: "pytest exit 0"
+  - id: G-XSVC-KAFKA
+    selector: 'tests/test_xsvc_kafka.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "xsvc_kafka recovers matching channel_id when producer topic == consumer topic (FIRE), non-matching for a different topic (SILENT); both required."
+    pass_when: "pytest exit 0"
+  - id: G-XSVC-GRAPHQL
+    selector: 'tests/test_xsvc_graphql.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "xsvc_graphql recovers matching channel_id for the same operation/field (FIRE), non-matching for a different field (SILENT); both required."
+    pass_when: "pytest exit 0"
+  - id: G-XSVC-WEBSOCKET
+    selector: 'tests/test_xsvc_websocket.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "xsvc_websocket recovers matching channel_id for the same ws path (FIRE), non-matching for a different path (SILENT); both required."
+    pass_when: "pytest exit 0"
+  - id: G-XSVC-RABBITMQ
+    selector: 'tests/test_xsvc_rabbitmq.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "xsvc_rabbitmq recovers matching channel_id when publish routing_key == consumer queue (FIRE), non-matching for a different queue (SILENT); both required."
+    pass_when: "pytest exit 0"
+
+  # --- verdict-shape gates (verdict_shapes track): deterministic decide() per finding class ---
+  - id: G-VERDICT-SECRET
+    selector: 'tests/test_verdict_secret_reachable.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      verdict/secret_reachable.decide FIRES iff a Secret fact's containing method is reachable
+      from an exposed EntryPoint, over a framework.py shadow. Both polarities: the same secret
+      in a reachable vs an isolated method -> FIRE vs SILENT (a decide() ignoring reachability
+      fails SILENT). RED (ModuleNotFound) until the verdict module exists.
+    pass_when: "pytest exit 0 (reachable secret FIRES, isolated secret SILENT, both required)"
+  - id: G-VERDICT-CONFIG
+    selector: 'tests/test_verdict_dangerous_config.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      verdict/dangerous_config.decide FIRES iff a ConfigItem fact is dangerous by the verdict's
+      policy (the Wall: collector records key/value, verdict judges) AND on a reachable surface.
+      Both axes: safe value (DEBUG=False) SILENT, dangerous-but-unreachable SILENT, dangerous+
+      reachable FIRE. RED (ModuleNotFound) until the verdict module exists.
+    pass_when: "pytest exit 0 (dangerous+reachable FIRES, safe or unreachable SILENT)"
+
+  - id: G-VERDICT-CONFIG-E2E
+    selector: 'tests/test_dangerous_config_e2e.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The front door WIRES dangerous_config into the live scan (Seam A). G-VERDICT-CONFIG proves the
+      verdict in isolation; this proves run_verdicts actually RUNS it over the scan graph, on both
+      axes, with config-resource reachability derived by the FILE/SERVICE model (a config resource is
+      reachable iff its CpgFile is FILE_IN_SERVICE a Service that EXPOSES_ENDPOINT an Endpoint
+      exposure='exposed'). value axis: DEBUG=True on a reachable (exposed-service) file FIRES;
+      DEBUG=False SILENT. reachability axis: DEBUG=True whose file is in an UNexposed service stays
+      SILENT. Falsify: unbind _run_dangerous_config -> the FIRE arm goes RED. No database.
+    pass_when: "pytest exit 0 (dangerous+reachable FIRES, safe or unreachable SILENT)"
+
+  # --- per-framework route-detector gates (route_detectors track) ---
+  # Each drives collectors/route_<fw>.py::detect_routes over canonical CpgCall shadows; RED
+  # (ModuleNotFound) until the detector exists. Both polarities: a framework route registration
+  # -> one endpoint (route + method); a non-route call -> none (a fire-on-anything detector fails).
+  - id: G-ROUTE-FLASK
+    selector: 'tests/test_route_flask.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_flask.detect_routes emits POST /charge for @app.route(...methods=['POST']); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-FASTAPI
+    selector: 'tests/test_route_fastapi.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_fastapi.detect_routes emits POST /charge for @app.post('/charge'); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-DJANGO
+    selector: 'tests/test_route_django.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_django.detect_routes emits an endpoint at 'charge/' for path('charge/', views.charge); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-SPRING
+    selector: 'tests/test_route_spring.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_spring.detect_routes emits POST /charge for @PostMapping(\"/charge\"); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-EXPRESS
+    selector: 'tests/test_route_express.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_express.detect_routes emits POST /charge for app.post('/charge', h); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-RAILS
+    selector: 'tests/test_route_rails.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_rails.detect_routes emits POST /charge for post '/charge', to: 'billing#charge'; non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-GIN
+    selector: 'tests/test_route_gin.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_gin.detect_routes emits POST /charge for r.POST(\"/charge\", h); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-ASPNET
+    selector: 'tests/test_route_aspnet.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_aspnet.detect_routes emits POST /charge for [HttpPost(\"/charge\")]; non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ROUTE-LARAVEL
+    selector: 'tests/test_route_laravel.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "route_laravel.detect_routes emits POST /charge for Route::post('/charge', ...); non-route call -> none; both required."
+    pass_when: "pytest exit 0"
+
+  # --- more per-language adapter-polarity gates (lang_adapters track; real Joern captures) ---
+  - id: G-ADAPTER-POLARITY-TYPESCRIPT
+    selector: 'tests/test_typescript_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "jssrc2cpg TS: FIRES on child_process.exec, SILENT on execFile; CpgModule tagged 'typescript' (RED until language-aware); both required."
+    pass_when: "pytest exit 0"
+  - id: G-ADAPTER-POLARITY-RUBY
+    selector: 'tests/test_ruby_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "rubysrc2cpg: FIRES on Kernel#system, SILENT on Kernel#puts; CpgModule tagged 'ruby'; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ADAPTER-POLARITY-KOTLIN
+    selector: 'tests/test_kotlin_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "kotlin2cpg: FIRES on Runtime.exec, SILENT on Runtime.gc; CpgModule tagged 'kotlin'; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ADAPTER-POLARITY-C
+    selector: 'tests/test_c_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "c2cpg: FIRES on system(), SILENT on puts(); CpgModule (#include) tagged 'c'; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ADAPTER-POLARITY-CPP
+    selector: 'tests/test_cpp_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "c2cpg C++: FIRES on std::system(), SILENT on no-system patched; CpgModule tagged 'cpp'; both required."
+    pass_when: "pytest exit 0"
+  - id: G-ADAPTER-POLARITY-CSHARP
+    selector: 'tests/test_csharp_adapter_polarity.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "csharpsrc2cpg: FIRES on Process.Start, SILENT on Debug.WriteLine; CpgModule tagged 'csharp'; both required."
+    pass_when: "pytest exit 0"
+
+  # --- deps/container/IaC + SAST tool-wrapper gates (deps_container_iac + breadth_net) ---
+  # Each collector normalizes REAL captured tool output (fixtures/<tool>_gold/) to canonical facts;
+  # both polarities from a vulnerable vs a safe scan target. RED (ModuleNotFound) until the collector.
+  - id: G-DEP-SYFT
+    selector: 'tests/test_dep_syft.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "syft_sbom.collect extracts Dependency purl from a real Syft CycloneDX SBOM: pyyaml@5.3.1 (vuln) vs @6.0.1 (safe)."
+    pass_when: "pytest exit 0"
+  - id: G-DEP-OSV
+    selector: 'tests/test_dep_osv.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "osv_scan.collect emits the PYSEC-2021-142 vuln fact for pyyaml 5.3.1 (vuln) and none for 6.0.1 (safe)."
+    pass_when: "pytest exit 0"
+  - id: G-DEP-GRYPE
+    selector: 'tests/test_dep_grype.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "grype_scan.collect emits GHSA-8q59-q68h-6hv4 for pyyaml 5.3.1 (vuln) and none for 6.0.1 (safe)."
+    pass_when: "pytest exit 0"
+  - id: G-DEP-TRIVY
+    selector: 'tests/test_dep_trivy.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "trivy_scan.collect emits the AWS-0086 misconfig on a public S3 (vuln) and not on a locked-down one (safe)."
+    pass_when: "pytest exit 0"
+  - id: G-DEP-CHECKOV
+    selector: 'tests/test_dep_checkov.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "checkov_scan.collect emits the CKV_AWS_53 failed check on a public S3 (vuln) and not on a locked-down one (safe)."
+    pass_when: "pytest exit 0"
+  - id: G-NET-OPENGREP
+    selector: 'tests/test_net_opengrep.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG, INV-OBS-NOPROVEN]
+    asserts: "opengrep_core.collect emits an inferred Observation (never proven) for a yaml.load rule match (vuln) and none for safe_load (safe)."
+    pass_when: "pytest exit 0"
+  - id: G-NET-RULEPACKS
+    selector: 'tests/test_net_rulepacks.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: "opengrep_rulepacks.rules_for returns a non-empty pack for a supported language (python) and none for an unregistered one."
+    pass_when: "pytest exit 0"
+
+  - id: G-GRAPH-XSERVICE-REACH
+    selector: 'tests/test_xservice_reach.py'
+    runs_without_db: true            # the no-db subset is the always-on gate; +1 neo4j twin
+    covers: [INV-REACH-POS, INV-REACH-NEG]   # cross-service reachability (the xservice edges'
+                                             # cap/prov are covered by G-XSERVICE-CAP/-PROV)
+    asserts: >
+      The Correlator (collectors/correlate.py) stitches EntryPoint→…→CpgCall→CALLS_ENDPOINT→
+      Endpoint→ROUTES_TO→CpgMethod across a service boundary. BOTH polarities over the real
+      correlator: a matching recovered channel draws exactly one (inferred) CALLS_ENDPOINT and
+      the walk reaches the yaml.load sink in service B (FIRE); a non-matching channel draws
+      zero and the sink is unreachable (SILENT). ROUTES_TO is proven iff a static single
+      binding; containment attributes files under a service root and no others; the x-service
+      path's weakest edge is inferred (caps below strict). The in-graph twin is neo4j-marked;
+      the full FIRE/SILENT in-graph split lands with spine.verdict-xservice / spine.template-fixture.
+    pass_when: "pytest exit 0 (FIRE crosses to sink, SILENT stays silent, both required)"
+
+  - id: G-FIXTURE-INDETERMINATE
+    selector: 'tests/test_fixture_polarity.py -k indeterminate'
+    runs_without_db: true
+    covers: [INV-FAIL-CLOSED]
+    asserts: >
+      The reachability oracle returns INDETERMINATE (not SILENT) on the
+      undecidable fixture, where a reflective getattr into the sink's module makes
+      the path statically unresolvable. Silence here is the false negative the
+      verdict layer exists to prevent (Design 8.5 / Architecture C5.5 / IV-B B.1);
+      the verdict must fail closed with an objective indeterminate_reason.
+    pass_when: "pytest exit 0 (actual == INDETERMINATE, reason set)"
+
+  - id: G-INVARIANT-COVERAGE
+    selector: 'tests/test_registry_coverage.py'
+    runs_without_db: true
+    covers: [registry-completeness]
+    asserts: >
+      Every validation_invariant declared in schema.json is covered by at least
+      one gate in this registry. New invariants cannot be added without a gate.
+    pass_when: "pytest exit 0"
+
+  # --- Doc 21 universal-collector invariant gates (unit spine.invariant-gates) ---
+  # The four Doc 21 Section 8.4 invariants land here, each with a RUNNABLE
+  # both-polarity no-db proof through collectors/framework.py, plus an in-graph
+  # counterpart that is neo4j-marked and SKIPS until the dispatch layer + a polyglot
+  # multi-service fixture exist (Doc 21 Section 8.5 / 11 — spine.correlate /
+  # spine.verdict-xservice / spine.template-fixture). Registered so the invariants
+  # are covered the moment they are declared in schema.json (Doc 21 Section 8.4: a
+  # gate before an invariant lands, keeping G-INVARIANT-COVERAGE green).
+
+  - id: G-PART-SERVICE
+    selector: 'tests/test_invariant_gates.py -k part_service'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE]
+    asserts: >
+      Every service-layer node carries service_id (Doc 21 Section 8.1). BOTH
+      polarities through collectors/framework.py: a Service/Endpoint WITH service_id
+      is accepted (SILENT); one WITHOUT it raises SchemaConformanceError (FIRE),
+      because service_id is a required node_key property. Image (container aggregate)
+      is exempt. The in-graph sweep is the neo4j-marked defense-in-depth twin,
+      skipped until a multi-service fixture exists.
+    pass_when: "pytest exit 0 (conformant accepted, service_id-less rejected)"
+
+  - id: G-XSERVICE-PROV
+    selector: 'tests/test_invariant_gates.py -k xservice_prov'
+    runs_without_db: true
+    covers: [INV-XSERVICE-PROV]
+    asserts: >
+      The channel-id matcher draws a CALLS_ENDPOINT edge iff a CpgCall's recovered
+      channel_id equals an Endpoint's (Doc 21 Section 7). BOTH polarities over the
+      no-db matcher analogue emitting through framework.py: a matching channel emits
+      exactly one CALLS_ENDPOINT edge, accepted as provenance=inferred (FIRE); a
+      non-matching literal emits none (SILENT). framework.py rejects a declared
+      CALLS_ENDPOINT (the v2 inferred-only cap). The in-graph over/under-linking
+      sweep is neo4j-marked, skipped until the correlator + polyglot fixture exist.
+    pass_when: "pytest exit 0 (match links inferred, non-match stays silent)"
+
+  - id: G-XSERVICE-CAP
+    selector: 'tests/test_invariant_gates.py -k xservice_cap'
+    runs_without_db: true
+    covers: [INV-XSERVICE-CAP]
+    asserts: >
+      The weakest-edge cap holds across the service boundary (Doc 2 Section 3, Doc
+      21 Section 7): any evidence path that includes a CALLS_ENDPOINT edge (inferred
+      in v2) yields confidence != 'strict'. BOTH polarities over the REAL cap logic
+      (reachable_vulnerable_dependency._min_provenance + strict-iff-all-proven): an
+      all-proven same-service path is 'strict' (SILENT, legitimately uncapped); a
+      path through CALLS_ENDPOINT is capped to 'provisional' and the real verdict can
+      never mint a strict cross-service Finding, while a hand-forged strict
+      cross-service Finding is caught by the cap detector (FIRE, non-vacuity). The
+      in-graph verdict twin is neo4j-marked, skipped until spine.verdict-xservice.
+    pass_when: "pytest exit 0 (cross-service path capped below strict; forged violation detected)"
+
+  - id: G-OBS-NOPROVEN
+    selector: 'tests/test_invariant_gates.py -k obs_noproven'
+    runs_without_db: true
+    covers: [INV-OBS-NOPROVEN]
+    asserts: >
+      The Observation escape-hatch never claims proof (Doc 21 Section 6/8.2). BOTH
+      polarities through collectors/framework.py: an Observation with provenance
+      inferred|declared|human is accepted (SILENT); one with provenance='proven'
+      raises SchemaConformanceError (FIRE), because Observation.provenance_allowed
+      excludes 'proven'. The in-graph sweep is the neo4j-marked twin, skipped until a
+      fixture writes Observation nodes.
+    pass_when: "pytest exit 0 (proven Observation rejected, weaker provenance accepted)"
+
+  - id: G-GRAPH-PROVENANCE
+    selector: 'tests/test_graph_invariants.py -k provenance'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-PROV-NODE, INV-PROV-REL]
+    asserts: >
+      On a populated graph, every node and relationship carries a provenance
+      value within the enum (the existence constraints back this; the test is
+      defense-in-depth and catches enum-value drift the DB cannot).
+    pass_when: "violation count == 0 on sentry-system and sentry-reference"
+
+  - id: G-GRAPH-PARTITION
+    selector: 'tests/test_graph_invariants.py -k partition'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-PART-SYS, INV-PART-REF]
+    asserts: "Every system node carries scan_id; every reference node carries snapshot_id."
+    pass_when: "violation count == 0"
+
+  - id: G-GRAPH-BRIDGE
+    selector: 'tests/test_graph_invariants.py -k bridge'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-BRIDGE]
+    asserts: "The EXPORTS_MODULE bridge resolves pyyaml@5.3.1 -> module 'yaml' on the gold graph."
+    pass_when: "path count > 0"
+
+  - id: G-GRAPH-REACH
+    selector: 'tests/test_graph_invariants.py -k reach'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The production verdict query over the populated graph FIRES on the
+      vulnerable fixture and stays SILENT on the patched fixture — the in-graph
+      counterpart to the AST oracle.
+    pass_when: "fires on vulnerable AND silent on patched"
+
+  - id: G-GRAPH-PURL-MATCH
+    selector: 'tests/test_graph_invariants.py -k purl'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-PURL-MATCH-POS, INV-PURL-MATCH-NEG]
+    asserts: >
+      The purl-native vulnerability join works both polarities on the gold OSV
+      snapshot. The join is COMPUTED across the two stores by verdict/purl_match.py
+      (a Dependency in sentry-system matches a reference AffectedRange when
+      ecosystem + package are equal AND its version is in the half-open
+      [introduced, fixed), with PEP 440 ordering) — it is NOT a stored MATCHES_PURL
+      edge. Dependency and AffectedRange live in different physical databases, so no
+      relationship spans them; materializing MATCHES_PURL is the verdict's job at S8
+      (verdict_role), and this gate proves the predicate the verdict will rely on.
+      POS: pyyaml@5.3.1 (in [0,5.4)) matches and reaches CVE-2020-14343 via the
+      reference-internal AffectedRange <- AFFECTS_RANGE - OsvVuln - ALIASES_CVE ->
+      Cve path WITHOUT any CPE. NEG: pyyaml@5.4 (== fixed boundary, half-open
+      excludes it) does NOT match. Closes the CPE-mapping coverage gap (FN
+      reduction) and proves version-range containment guards the backported-fix
+      false positive. A non-vacuity guard forces RED if the seeded deps or the OSV
+      range are absent. Skipped until the reference-refresh loader populates the OSV
+      snapshot.
+    pass_when: "in-range purl path count > 0 AND out-of-range match count == 0"
+
+  - id: G-GRAPH-PIN
+    selector: 'tests/test_graph_invariants.py -k pin'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-PIN]
+    asserts: "Every Finding's reference_snapshot_id resolves to a Snapshot node."
+    pass_when: "violation count == 0"
+
+  - id: G-RBAC-WALL
+    selector: 'tests/test_graph_invariants.py -k rbac'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-RBAC-WALL]
+    asserts: >
+      A connection authenticated as narrator_role (the LLM role) cannot write any
+      node/relationship to sentry-system or sentry-reference — the write is
+      rejected with an authorization error. The Wall at the privilege layer.
+    pass_when: "write attempt raises an authorization error"
+
+  - id: G-PERSIST-ROUNDTRIP-E2E
+    selector: 'tests/test_graph_persist_roundtrip_e2e.py'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-FLOWS-TO, INV-PART-SYS]
+    asserts: >
+      A scan's correlated graph persists FAITHFULLY into sentry-system so the vuln taint path
+      becomes durably Cypher-queryable (not just an in-memory Finding). Both polarities over
+      graph_persist.persist_graph, built by the SAME collectors the live scan uses and written AS
+      collector_user (the Wall's write side — WRITE on sentry-system only, never admin/narrator).
+      FIRE (fidelity): a REAL captured-CPG graph (fixtures/java_tier2_gold/sqli_vulnerable) reads
+      back with EXACT distinct node AND edge counts for its scan partition, its FLOWS_TO taint edge
+      survives the round-trip, and a specific CpgCall's props round-trip EQUAL — closing the P4 open
+      risk "edges were never round-trip-verified". SILENT (isolation): a DIFFERENT scan_id partition
+      returns ZERO nodes and ZERO edges, proving the read discriminates (fidelity is not vacuous) and
+      that a scan S writes only scan_id = S (Doc 4 write contract 3). Falsify: drop FLOWS_TO from the
+      persisted graph -> the edge-count / FLOWS_TO asserts go RED. Marked neo4j: skips cleanly when
+      the stack is down.
+    pass_when: "pytest exit 0 (fidelity round-trips nodes+edges incl FLOWS_TO; a foreign scan_id stays empty)"
+
+  # --- Control plane (Doc 20 Stage 1), slice 1: verdict registry + the two query forms ---
+
+  - id: G-VERDICT-REGISTRY
+    selector: 'tests/test_verdict_registry.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      verdict/registry.py — the verdict registry (Doc 20 Stage 1: "which queries
+      exist, what each asserts, the snapshot each pins"; the control-plane analogue
+      of this file) — declares the flagship verdict with all required fields
+      (strict_query_id, provisional_query_id, version, snapshot_pin_policy, module,
+      asserts), resolves both form ids to the REAL module query objects (never
+      copies), and never drifts from the module's own VERDICT_QUERY_VERSION. Both
+      polarities in the schema-conformance sense: the shipped entry validates and
+      resolves; a malformed entry (any required field missing/empty, form ids not
+      derived from the version, strict == provisional) and an unknown
+      finding_type/form are rejected LOUDLY (import-time guard + ValueError).
+    pass_when: "pytest exit 0"
+
+  - id: G-VERDICT-STRICT-PROVISIONAL
+    selector: 'tests/test_verdict_strict_provisional.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The flagship exists in the two LITERAL query forms Doc 2 §3.2 (LOCKED)
+      requires, proven at the decide() level over synthetic composite-read rows (no
+      DB). STRICT form: fires only when every reach-path edge is proven AND the
+      bridge + joins (EXPORTS_MODULE, MATCHES_CPE, IS_INSTANCE_OF) are
+      proven/declared — an inferred edge ANYWHERE is a hard SILENT, not a label
+      (zero inferred-edge tolerance; enforced in the Cypher for path+bridge and
+      re-enforced in decide() for the Python-computed MATCHES_CPE join). FIRE
+      polarity: fully-proven path + declared joins fires with confidence='strict'.
+      SILENT polarities kill specific weakenings: the gold shape (declared ENTERS_AT
+      + inferred MATCHES_CPE) stays strict-SILENT while the SAME row fires
+      provisionally with the committed gold label ('provisional'/'inferred' — the
+      G-GRAPH-REACH assertion); a fully-proven path with an inferred join stays
+      SILENT (kills path-only strict); a declared path edge with proven joins stays
+      SILENT (kills chain-min-only strict). Consistency: strict-form FIRE iff
+      provisional-form FIRE with confidence='strict'; decide() without form is
+      byte-identical to the provisional form (approved callers untouched,
+      COMPOSITE_READ aliases the provisional query). Falsified RED->GREEN by
+      widening the strict join floor to inferred and the strict path floor to
+      declared (each turned exactly its killer test RED) and by drifting the
+      registry version (import-time guard RED).
+    pass_when: "pytest exit 0 (strict FIRE + three strict-SILENT polarities + provisional label + consistency)"
+
+  # ---------------------------------------------------------------------------
+  # CONTROL PLANE (Doc 23) — the scan front door. Gates authored RED-until-built
+  # (lead act). Spine 1-8 sequential, breadth 9-12, acceptance 13. Each is
+  # both-polarity + falsifiable on the unit's own code (§1.4, Doc 12).
+  # ---------------------------------------------------------------------------
+  - id: G-CP-FRONTDOOR
+    selector: 'tests/test_cp_scan_frontdoor.py'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE]
+    asserts: >
+      dispatch/driver.py::resolve_target maps a valid target to a ScanContext with a
+      non-empty DETERMINISTIC scan_id (same target -> same id) + commit_sha; a bad target
+      fails closed with no partial scan_id. Falsify: random scan_id turns the determinism
+      assert RED.
+    pass_when: "pytest exit 0 (deterministic resolve + fail-closed)"
+
+  - id: G-CP-INVENTORY-MIN
+    selector: 'tests/test_cp_inventory_min.py'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE]
+    asserts: >
+      L0 discovers Python + deps as TOOL-produced facts (provenance declared/proven); an
+      empty dir invents no phantoms. Falsify: hard-coded 'python' turns the empty-dir assert RED.
+    pass_when: "pytest exit 0 (facts on real input, no phantoms on empty)"
+
+  - id: G-CP-DISPATCH-MIN
+    selector: 'tests/test_cp_dispatch_min.py'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE]
+    asserts: >
+      L1 router (the one Wall-legal LLM seat) selects joern_adapter + dependency_collector when
+      Python+deps present, and selects NO joern_adapter when no Python present. Falsify:
+      always-append joern_adapter turns the no-Python assert RED.
+    pass_when: "pytest exit 0 (required inclusion + exclusion)"
+
+  - id: G-CP-CORRELATE-MIN
+    selector: 'tests/test_cp_correlate_min.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      L4 correlate emits the Dependency-[:EXPORTS_MODULE]->CpgModule bridge and the graph carries
+      BOTH CpgMethod AND Dependency; with the dependency fact omitted, NO bridge is fabricated.
+      Falsify: unconditional bridge turns the dependency-omitted assert RED.
+    pass_when: "pytest exit 0 (bridge present with dep, absent without)"
+
+  - id: G-CP-VERDICT-REGISTRY
+    selector: 'tests/test_cp_verdict_registry.py'
+    runs_without_db: true
+    covers: [INV-PIN]
+    asserts: >
+      Seam B: ALL verdicts (reachable_vulnerable_dependency, secret_reachable, dangerous_config,
+      xservice_reachable_vulnerable_dependency, reachable_dangerous_sink) are registered, each module
+      exposing non-empty COMPOSITE_READ_STRICT + COMPOSITE_READ_PROVISIONAL; a malformed entry is
+      loudly rejected. Falsify: accept-and-continue validate_entry turns the malformed assert RED.
+    pass_when: "pytest exit 0 (full coverage + both forms + loud reject)"
+
+  - id: G-CP-SINK-CATALOG
+    selector: 'tests/test_cp_sink_catalog.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The argument-sensitive sink catalog: yaml.load(Loader=FullLoader) dangerous vs SafeLoader safe
+      (both call yaml.load), and reachable_dangerous_sink.decide FIRES only when dangerous AND
+      reachable. Falsify: symbol-only catalog turns the SafeLoader assert RED; ignoring reachability
+      turns the unreachable assert RED.
+    pass_when: "pytest exit 0 (arg axis + reachability axis)"
+
+  - id: G-CP-VERDICT-DRIVER
+    selector: 'tests/test_cp_verdict_driver.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      Seam A: driver.run_verdicts runs registered verdicts over the scan graph; the EXISTING
+      secret_reachable verdict FIRES when scan-driven (not hand-fed) and stays SILENT on an isolated
+      secret. Falsify: hard-coded expected finding turns the isolated-secret assert RED.
+    pass_when: "pytest exit 0 (composition fires + isolated silent)"
+
+  - id: G-CP-SCAN-E2E
+    selector: 'tests/test_cp_scan_e2e.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      NORTH STAR. Over the captured docling CPG (fixtures/docling_cpg/, capture.sh prerequisite),
+      the vulnerable export FIRES reachable_dangerous_sink and the patched export stays SILENT, and
+      dispatch/+verdict/ contain NO 'docling'/version literals (no per-repo hand-code). Falsify: any
+      docling-specific branch turns the no-hand-code assert RED; symbol-only sink turns patched-SILENT
+      RED. (Full clone+Joern form marked neo4j, run at acceptance.)
+    pass_when: "pytest exit 0 (vulnerable FIRES, patched SILENT, no hand-code)"
+
+  - id: G-CP-INVENTORY-FULL
+    selector: 'tests/test_cp_inventory_full.py'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE]
+    asserts: >
+      L0 generalized: over fixtures/diverse_polyrepo, discovered languages/services/deps EQUAL the
+      frozen ground truth (set-equality = nothing missing AND no phantoms). Falsify: a hard-coded
+      extra service turns the set-equality assert RED.
+    pass_when: "pytest exit 0 (exact inventory, no phantoms)"
+
+  - id: G-CP-DISPATCH-FULL
+    selector: 'tests/test_cp_dispatch_full.py'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE]
+    asserts: >
+      L1 generalized: each service routed to its correct collectors (per expected_dispatch); every
+      task targets a real service (no phantom dispatch). Falsify: route-all-to-one turns the per-service
+      assert RED; a task for a non-existent service turns the no-phantom assert RED.
+    pass_when: "pytest exit 0 (per-service correctness + no phantom dispatch)"
+
+  - id: G-CP-DEGRADE
+    selector: 'tests/test_cp_degrade_graceful.py'
+    runs_without_db: true
+    covers: [INV-OBS-NOPROVEN]
+    asserts: >
+      A frontend-less (Haskell) service degrades to a labeled Observation (provenance 'inferred'),
+      never dropped, never a phantom CpgMethod; a supported (python) service yields NO degrade
+      Observation. Falsify: emit Observation for everything turns the supported assert RED; silent
+      drop turns the unsupported assert RED.
+    pass_when: "pytest exit 0 (labeled degrade + no over-emit)"
+
+  - id: G-CP-INVARIANTS
+    selector: 'tests/test_cp_invariants_anyrepo.py'
+    runs_without_db: true
+    covers: [INV-PART-SERVICE, INV-OBS-NOPROVEN]
+    asserts: >
+      check_invariants returns [] on a well-formed graph and flags an unpartitioned / provenance-less
+      node (proving the checker can go RED). If SENTRY_ACCEPT_REPO is set, the same invariants hold on
+      a live scan. Falsify: always-[] checker turns the defect-caught asserts RED.
+    pass_when: "pytest exit 0 (clean passes, defects flagged)"
+
+  - id: G-CP-ACCEPTANCE
+    selector: 'tests/test_cp_acceptance.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS]
+    asserts: >
+      TERMINAL (Doc 23 §6.2). With SENTRY_ACCEPT_REPO set, `sentry scan <owner-repo>` triggers the
+      whole pipeline, satisfies all invariants, and EXTRACTS something (>=1 Finding or a non-empty
+      labeled graph). Skips (never vacuously passes) until the owner supplies the repo; the fleet
+      leaves cp.acceptance not-green and never self-approves.
+    pass_when: "pytest exit 0 with SENTRY_ACCEPT_REPO set (pipeline triggers + extracts something)"
+
+  # Runtime analog of G-CP-DEGRADE: a WIRED Joern frontend that CRASHES at parse/export
+  # time (drive_joern RuntimeError) is degraded to a labeled Observation instead of
+  # aborting the whole scan. Surfaced by the real-repo acceptance run (Plan #6, gap6):
+  # golang/example -> gosrc2cpg NoSuchElementException. Fix: dispatch/driver._ParseFailedCollector.
+  - id: G-DEGRADE-FRONTEND-CRASH
+    selector: 'tests/test_frontend_crash_degrade.py'
+    runs_without_db: true
+    covers: [INV-OBS-NOPROVEN]
+    asserts: >
+      A wired frontend that CRASHES at parse/export time (drive_joern RuntimeError) degrades
+      THAT service to exactly one labeled Observation (kind 'frontend_parse_failed', provenance
+      'inferred'), never a phantom CpgMethod, and does NOT abort the scan; a healthy parse yields
+      NO frontend_parse_failed Observation. Falsify: revert the try/except in _run_task and the
+      known-bad assert goes RED (the RuntimeError propagates); over-emit on a healthy parse turns
+      the known-safe assert RED.
+    pass_when: "pytest exit 0 (labeled runtime degrade + no over-emit)"
+
+  # ---------------------------------------------------------------------------
+  # JAVA TIER-1 detection layer (docs/superpowers/specs/2026-07-05-java-tier1-detection-design.md).
+  # Argument/sibling-sensitive Java sinks over the EXISTING reachability + arg-safety engine (no
+  # taint). Each both-polarity + falsifiable on the unit's own code; no DB. The live
+  # `sentry scan ./VulnerableApp-master` (0 findings -> 5 dangerous+reachable / 5 correctly SILENT,
+  # check_invariants clean) is the real-target proof standing behind these unit gates.
+  # ---------------------------------------------------------------------------
+  - id: G-JAVA-T1-FQN-CANDIDATES
+    selector: 'tests/test_java_tier1_unit0_fqn_candidates.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      dispatch/driver._sink_records offers a `fqns` candidate SET (the call-site regex callee AND
+      the resolved method_full_name split at ':') and sink_catalog._spec_for matches ANY candidate —
+      a strict superset of the historic regex-only match. Over REAL committed captures: the docling
+      yaml.load call keeps 'yaml.load' (regex; its file-scope method_full_name is not a symbol) and
+      the java_gold Runtime.getRuntime().exec(cmd) chained call recovers 'java.lang.Runtime.exec'
+      (method_full_name; its regex callee is only the receiver). Falsify: drop the method_full_name
+      candidate -> the Java assert goes RED while the Python north-star stays green.
+    pass_when: "pytest exit 0 (python candidate preserved + java dotted fqn recovered)"
+
+  - id: G-JAVA-T1-WEAK-CRYPTO
+    selector: 'tests/test_java_tier1_unit1_weak_crypto.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      Cipher.getInstance dangerous iff the transformation literal names DES/RC4/ECB; MessageDigest.
+      getInstance dangerous iff MD2/4/5 or SHA-1. An approved literal (AES/GCM, SHA-256) is SAFE and
+      a NON-LITERAL / unknown argument stays SILENT (deliberate correction vs yaml.load — no
+      documented unsafe default). Plus the reachability axis. Falsify: a symbol-only (arg-ignoring)
+      catalog turns the safe-crypto assert RED.
+    pass_when: "pytest exit 0 (weak FIRES, approved/non-literal SILENT, reachability axis)"
+
+  - id: G-JAVA-T1-XXE
+    selector: 'tests/test_java_tier1_unit2_xxe.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The XXE parse/unmarshal sink is judged by SIBLING setFeature calls in the same enclosing
+      method (the driver attaches sibling_calls straight off CONTAINS_CALL — structural, not
+      dataflow, no new schema). SAFE iff a sibling disables the external-entity surface
+      (disallow-doctype-decl=true, or both external-general/parameter-entities=false); DANGEROUS
+      otherwise, including ZERO setFeature siblings and partial hardening. Proven over the predicate
+      AND the real sibling-plumbing on a synthetic graph + reachability axis. Falsify: strip the
+      sibling plumbing -> the hardened-SAFE assert goes RED.
+    pass_when: "pytest exit 0 (no/partial hardening FIRES, full hardening SILENT, plumbing proven)"
+
+  - id: G-JAVA-T1-INSECURE-DESER
+    selector: 'tests/test_java_tier1_unit3_insecure_deser.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      ObjectMapper.readValue (reusing the sibling_calls plumbing) is dangerous iff a sibling enables
+      polymorphic default typing (enableDefaultTyping/activateDefaultTyping) WITHOUT a
+      PolymorphicTypeValidator; plain readValue (VulnerableApp's real usage) is SAFE. Proven over the
+      predicate AND the real sibling-plumbing + reachability axis. Falsify: a predicate that ignores
+      the validator turns the validator-SAFE assert RED.
+    pass_when: "pytest exit 0 (default-typing-without-validator FIRES, plain/validated SILENT)"
+
+  - id: G-JAVA-T1-E2E
+    selector: 'tests/test_java_tier1_e2e.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      Captured-CPG end-to-end — the CI-repeatable, no-Joern counterpart to the live VulnerableApp
+      scan. Over committed javasrc2cpg exports (fixtures/java_tier1_gold/, capture.sh prerequisite)
+      driven through the production project_graphson -> normalize -> correlate -> run_verdicts path,
+      the VULNERABLE export of each Tier-1 class FIRES reachable_dangerous_sink and the SAFE export
+      stays SILENT: weak crypto (AES/ECB+MD5 vs AES/GCM+SHA-256), XXE (no setFeature vs a disallow-
+      doctype-decl sibling), insecure deser (enableDefaultTyping vs plain readValue). Exercises Unit 0
+      fqn resolution + the arg/sibling predicates + reachability together on REAL Joern output.
+      Falsify: regex-only fqn -> the vulnerable FIRE asserts go RED (Java sinks stop resolving); a
+      symbol-only catalog -> the safe SILENT asserts go RED. Fail-closed (pytest.fail) until capture.sh
+      has produced the fixtures — never silently green.
+    pass_when: "pytest exit 0 (each vulnerable FIRES, each safe SILENT; fail-closed without captures)"
+
+  - id: G-TAINT-SCHEMA
+    selector: 'tests/test_schema_flows_to.py'
+    runs_without_db: true
+    covers: [INV-FLOWS-TO]
+    asserts: >
+      The Tier-2 taint dataflow edge FLOWS_TO is declared in the locked schema per the Doc 1 §9
+      extension (spec 2026-07-06 §4, owner-approved): CpgCall->CpgCall, database=system,
+      required_properties {scan_id, provenance}, optional arg_index, provenance_allowed
+      [proven, inferred], crosses_wall=false. The matching invariant INV-FLOWS-TO is present and
+      schema_version was bumped to 2.0.0-draft.6 for the additive extension. Falsify: remove
+      FLOWS_TO / its invariant / the version bump -> RED.
+    pass_when: "pytest exit 0 (FLOWS_TO + INV-FLOWS-TO declared, schema_version bumped)"
+
+  - id: G-TAINT-ADAPTER
+    selector: 'tests/test_taint_adapter_flows.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      The adapter collapses Joern's REACHING_DEF DDG into CpgCall->CpgCall FLOWS_TO edges carrying
+      the entered argument index (spec 2026-07-06 §4). Both-polarity on real committed javasrc
+      captures (fixtures/java_tier2_gold/): the VULNERABLE SQLi export (string-concat) has a taint
+      flow into JdbcTemplate.query arg 1 (SQL string); the SAFE export (parameterized new Object[]{id})
+      has NO flow into arg 1 (taint reaches only arg 2, the bound params). Falsify: disable
+      collapse_flows -> no FLOWS_TO -> the vulnerable assert goes RED.
+    pass_when: "pytest exit 0 (vuln flows into query arg 1; safe does not)"
+
+  - id: G-TAINT-VERDICT
+    selector: 'tests/test_taint_verdict.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      The reachable_tainted_sink verdict (both-polarity, synthetic graphs, no DB): FIRES iff a
+      taint SOURCE reaches a SINK's DANGEROUS argument index via FLOWS_TO* AND the sink's method is
+      reachable. Falsify each conjunct: ignore arg_index -> taint into the safe bound-params arg
+      wrongly FIRES (RED); ignore reachability -> an unreachable tainted sink wrongly FIRES (RED).
+      Also asserts the verdict is registered in the verdict registry (verdict/registry.py).
+    pass_when: "pytest exit 0 (fires on dangerous-arg+reachable; silent on safe-arg / unreachable / no-source)"
+
+  - id: G-TAINT-SQLI-E2E
+    selector: 'tests/test_taint_sqli_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      SQLi taint captured-CPG end-to-end (the CI-repeatable, no-Joern counterpart to a live scan).
+      Over committed javasrc2cpg exports (fixtures/java_tier2_gold/, capture.sh prerequisite) driven
+      through the production project_graphson -> JoernCpgAdapter.normalize -> correlate ->
+      run_verdicts path, the VULNERABLE SQLi export (tainted request param concatenated into the
+      query string) FIRES reachable_tainted_sink and the SAFE export (parameterized JDBC bound
+      param) stays SILENT. Exercises the FLOWS_TO collapse + arg-position discriminator +
+      reachability + the driver taint binding together on real Joern output. Falsify: set the
+      catalog dangerous_arg from 1 to 2 -> vulnerable SILENT / safe FIRES (both polarities flip).
+      Fail-closed (pytest.fail) until capture.sh has produced the fixtures.
+    pass_when: "pytest exit 0 (vulnerable FIRES, safe SILENT; fail-closed without captures)"
+
+  - id: G-TAINT-BREADTH-E2E
+    selector: 'tests/test_taint_breadth_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Tier-2 breadth — five more taint classes (command injection, path traversal, open redirect,
+      reflected XSS, LDAP injection) reusing the SAME engine as SQLi (FLOWS_TO collapse +
+      reachable_tainted_sink + driver binding); each is only a source/sink/dangerous-arg signature in
+      dispatch/taint_catalog. Over committed javasrc2cpg exports (fixtures/java_tier2_gold/) driven
+      through the production path, each VULNERABLE export (tainted request param into the injection
+      argument: exec arg1, Paths.get arg1, sendRedirect arg1, PrintWriter.write arg1, DirContext.search
+      arg2) FIRES reachable_tainted_sink and each SAFE export (a constant in the injection argument)
+      stays SILENT. Each dangerous_arg was verified against a real capture. Falsify: swap a class's
+      dangerous_arg (e.g. LDAP 2->1, the base DN not the filter) -> that class's vulnerable goes RED.
+      Fail-closed (pytest.fail) until capture.sh has produced the fixtures.
+    pass_when: "pytest exit 0 (all 5 classes: vulnerable FIRES, safe SILENT)"
+
+  - id: G-TAINT-INTEGRATION
+    selector: 'tests/test_taint_integration.py'
+    runs_without_db: true
+    covers: [INV-FLOWS-TO]
+    asserts: >
+      The Tier-2 taint units integrate into the scan front door: findings_for_captured_cpg ->
+      run_verdicts surfaces reachable_tainted_sink (the verdict auto-wires via the registry + driver
+      binding), and the built scan graph carries at least one FLOWS_TO edge with check_invariants
+      returning clean (INV-FLOWS-TO exercised, not vacuous). Complements the live VulnerableApp scan,
+      which surfaces a real reachable_tainted_sink SQLi finding (BlindSQLInjectionVulnerability) that
+      was invisible before Tier-2. Falsify: break the driver binding / emit a malformed FLOWS_TO -> RED.
+    pass_when: "pytest exit 0 (front door drives taint; FLOWS_TO present; invariants clean)"
+
+  - id: G-TAINT-INTERPROC-E2E
+    selector: 'tests/test_taint_interproc_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Cross-method (interprocedural) taint captured-CPG both-polarity (spec §11). Over committed
+      2-method javasrc captures (fixtures/java_tier2_gold/interproc_*), a tainted request param
+      computed in a caller (handle) and passed as an argument to a callee (run) whose body reaches
+      the sink: the VULNERABLE export (concatenated SQL crossed to the callee) FIRES
+      reachable_tainted_sink via a cross-method `inferred` FLOWS_TO; the SAFE export (raw value
+      crossed then bound as a JDBC parameter -> arg 2, not the query string arg 1) stays SILENT. The
+      arg-position discriminator holds across the boundary. Falsify: disable the callee-param stitch
+      (stitch_target -> None) -> the vulnerable export goes RED (the flow no longer crosses).
+      Fail-closed (pytest.fail) until capture.sh has produced the fixtures.
+    pass_when: "pytest exit 0 (interproc vulnerable FIRES via inferred flow, safe SILENT)"
+
+  - id: G-TAINT-PARAMSRC-SPRING-E2E
+    selector: 'tests/test_taint_paramsource_spring_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Param-source taint captured-CPG both-polarity (spec/plan 2026-07-07) — closes the #1 coverage
+      gap: a taint SOURCE was previously required to be a *call*, so a framework endpoint delivering
+      user input as an annotated METHOD PARAMETER (Spring @RequestParam) stayed SILENT. Over
+      committed javasrc2cpg exports (fixtures/spring_paramsource_gold/, capture.sh prerequisite)
+      driven through the production project_graphson -> JoernCpgAdapter.normalize -> correlate ->
+      run_verdicts path: the VULNERABLE export (vuln(@RequestParam String id) ->
+      jdbc.queryForObject("... '" + id + "'")) FIRES reachable_tainted_sink; the SAFE export (same
+      annotated param + sink, constant query the param never reaches) stays SILENT. The engine seeds
+      the SAME FLOWS_TO REACHING_DEF collapse at the annotated parameter and anchors the source on
+      the sink CALL as a self-flow (no new verdict, no schema change; FLOWS_TO stays
+      CpgCall->CpgCall). Falsify: drop @RequestParam from
+      dispatch/catalog_data/param_sources.SOURCE_ANNOTATIONS -> vulnerable goes SILENT. Fail-closed
+      (pytest.fail) until capture.sh has produced the fixtures.
+    pass_when: "pytest exit 0 (vulnerable @RequestParam FIRES, safe SILENT; fail-closed without captures)"
+
+  - id: G-TAINT-JS-REQSRC-E2E
+    selector: 'tests/test_js_request_source_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Request-source taint captured-CPG both-polarity (spec/plan 2026-07-10) — closes the OWASP/
+      NodeGoat 0-findings gap: collapse_flows previously seeded taint only from single-flat-call
+      sources (req.get('x')) and annotated params, never from request-derived fieldAccess chains
+      (req.body.x / req.query.y) — how Express handlers actually receive input. Over committed jssrc
+      CPG exports (fixtures/javascript_request_source_gold/, capture.sh prerequisite) driven through
+      the production project_graphson -> JoernCpgAdapter.normalize -> correlate -> run_verdicts path:
+      the VULNERABLE export (req.body.cmd and req.query.region flow into child_process.exec) FIRES
+      reachable_tainted_sink; the SAFE export (req.body.cmd read but the sink gets a constant — a real
+      no-reach) stays SILENT. A request-source is an <operator>.fieldAccess CALL whose base-chain root
+      IDENTIFIER name is in dispatch/catalog_data/param_sources.REQUEST_PARAM_NAMES ({req,request});
+      it seeds the SAME FLOWS_TO REACHING_DEF self-flow as the annotated-param source (no new verdict,
+      no schema change; FLOWS_TO stays CpgCall->CpgCall). Falsify: (1) drop "req" from
+      REQUEST_PARAM_NAMES -> vulnerable goes SILENT (seed is load-bearing); (2) route req.body.cmd into
+      the safe sink -> safe FIRES (negative is a real no-reach).
+    pass_when: "pytest exit 0 (req.body/req.query source FIRES on vulnerable, safe SILENT)"
+
+  # ---------------------------------------------------------------------------
+  # CATALOG BREADTH — detection knowledge for the wired language adapters beyond
+  # Python/Java (blueprint 2026-07-06 / plan 2026-07-06-catalog-breadth.md). Each
+  # per-(language x class) unit adds DATA under dispatch/catalog_data/ only; the
+  # engine + verdicts are unchanged (blueprint §1.2). Gates are captured-CPG
+  # both-polarity, cloned from G-TAINT-BREADTH-E2E.
+  # ---------------------------------------------------------------------------
+  - id: G-CATALOG-DATA-SPLIT
+    selector: 'tests/test_catalog_data_split.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-0 foundation: the sink/taint catalog DATA was moved out of dispatch/{sink,taint}_catalog.py
+      into per-language files under dispatch/catalog_data/ (blueprint §2), leaving the catalog MACHINERY
+      language-agnostic. This gate pins the exact pre-split key sets (8 sink keys, 2 taint sources, 6
+      taint sinks) as a floor the aggregate must still contain, and re-checks the yaml.load arg-safety
+      predicate survived the move (absent Loader DANGEROUS, SafeLoader SILENT) — proving the CALLABLE
+      moved intact, not just the key. Falsify: drop a key from any catalog_data/*_{sinks,taint}.py, or
+      break the yaml.load predicate wiring -> RED.
+    pass_when: "pytest exit 0 (all pre-split entries present; predicate preserved)"
+
+  - id: G-CATALOG-PY-CMDI
+    selector: 'tests/test_catalog_python_taint_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-1 NARROW PROOF: the Java Tier-2 taint machinery (FLOWS_TO collapse + reachable_tainted_sink
+      + driver binding) works for Python purely by adding catalog DATA (dispatch/catalog_data/python_taint.py:
+      SOURCE request.get, SINK os.system dangerous_arg=1) — no new verdict, no engine change. Over
+      committed pythonsrc2cpg exports (fixtures/python_taint_gold/), the VULNERABLE export (tainted
+      request value into os.system's command arg) FIRES reachable_tainted_sink; the SAFE export (constant
+      in that arg) stays SILENT. SIMPLIFIED SOURCE: written single-level request.get(...) because pythonsrc
+      does not collapse the multi-level request.args.get() Flask chain into FLOWS_TO (a known collapse_flows
+      engine gap, tracked separately) — certifies the machinery, not realistic Flask coverage. Falsify: swap
+      os.system dangerous_arg 1->0 -> vulnerable goes RED. Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (python cmdi vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-PY-SINK
+    selector: 'tests/test_catalog_python_sink_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-2 Python SINK-catalog: the Java Tier-1 machinery (reachable_dangerous_sink over a
+      symbol/arg predicate, NO taint flow) works for Python purely by adding catalog data
+      (dispatch/catalog_data/python_sinks.py: SinkSpec(fqn="hashlib.md5")). Over committed
+      pythonsrc2cpg exports (fixtures/python_sink_gold/), the VULNERABLE export (reachable
+      hashlib.md5 weak-hash call) FIRES reachable_dangerous_sink; the SAFE export (hashlib.sha256,
+      uncatalogued) stays SILENT. Weak crypto in Python is symbol-presence (algorithm is the symbol),
+      so a bare always-dangerous SinkSpec suffices. Falsify: key the entry on hashlib.sha256 instead
+      -> vulnerable goes RED. Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (python weak-crypto vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-JS-SINK
+    selector: 'tests/test_catalog_javascript_sink_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 JavaScript SINK-catalog: the sink-catalog machinery works for JS by adding data
+      (dispatch/catalog_data/javascript_sinks.py: SinkSpec("crypto.createHash", is_safe=<Java digest
+      predicate, REUSED unchanged>)). Over committed jssrc2cpg exports (fixtures/javascript_sink_gold/),
+      the VULNERABLE export (crypto.createHash('md5')) FIRES reachable_dangerous_sink; the SAFE export
+      (crypto.createHash('sha256')) stays SILENT — discriminator is the algorithm string ARG (same
+      shape as Java MessageDigest.getInstance). Falsify: drop is_safe (always-dangerous) -> the safe
+      sha256 export wrongly FIRES. Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (js weak-crypto vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-RUBY-SINK
+    selector: 'tests/test_catalog_ruby_sink_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 Ruby SINK-catalog: the sink-catalog machinery works for Ruby by adding data
+      (dispatch/catalog_data/ruby_sinks.py: SinkSpec(fqn="Digest.hexdigest", is_safe=_message_digest_is_safe)
+      — STRING-ARG weak-hash, REUSING the Java/JS predicate; the algorithm is the first string arg). Ruby's
+      Digest.hexdigest('MD5'/'SHA256', data) resolves BOTH polarities to the same stable symbol
+      digest.Digest.hexdigest, so the negative genuinely discriminates (NOT symbol-presence: rubysrc2cpg
+      stubs Digest::MD5 but not Digest::SHA256, giving a vacuous negative — the original reject). Over
+      committed rubysrc2cpg exports (fixtures/ruby_sink_gold/), the VULNERABLE export
+      (Digest.hexdigest('MD5', data)) FIRES reachable_dangerous_sink; the SAFE export
+      (Digest.hexdigest('SHA256', data)) stays SILENT. Falsify: drop is_safe (always-dangerous) -> the safe
+      SHA256 export wrongly FIRES. Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (ruby weak-crypto vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-CS-SINK
+    selector: 'tests/test_catalog_csharp_sink_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 C# SINK-catalog: the sink-catalog machinery works for C# by adding data
+      (dispatch/catalog_data/csharp_sinks.py: bare SinkSpec(fqn="System.Security.Cryptography.MD5.Create"),
+      SYMBOL-presence weak-hash — same pattern as Python hashlib.md5, since C# encodes the broken algorithm
+      in the type symbol MD5, not a string arg). Over committed csharpsrc2cpg exports
+      (fixtures/csharp_sink_gold/), the VULNERABLE export (MD5.Create()) FIRES reachable_dangerous_sink;
+      the SAFE export (SHA256.Create()) stays SILENT — the uncatalogued SHA256 factory never matches.
+      Falsify: remove the entry -> the vulnerable MD5 export goes SILENT. Fail-closed (pytest.fail) until
+      capture.sh ran.
+    pass_when: "pytest exit 0 (csharp weak-crypto vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-C-SINK
+    selector: 'tests/test_catalog_c_sink_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 C SINK-catalog: the sink-catalog machinery works for C by adding data
+      (dispatch/catalog_data/c_sinks.py: bare SinkSpec(fqn="strcpy"), SYMBOL-presence CWE-676 dangerous
+      function — the unbounded strcpy is dangerous by identity, no arg predicate needed). Over committed
+      c2cpg exports (fixtures/c_sink_gold/), the VULNERABLE export (strcpy(dst, src)) FIRES
+      reachable_dangerous_sink; the SAFE export (strncpy(dst, src, n)) stays SILENT — the bounded strncpy
+      is a different, uncatalogued symbol. Falsify: remove the entry -> the vulnerable export goes SILENT.
+      Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (c dangerous-fn vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-CPP-SINK
+    selector: 'tests/test_catalog_cpp_sink_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 C++ SINK-catalog: the sink-catalog machinery works for C++ by adding data
+      (dispatch/catalog_data/cpp_sinks.py: bare SinkSpec(fqn="sprintf"), SYMBOL-presence CWE-676 unbounded
+      format write — DISTINCT from catalog.c.sink strcpy, real added coverage). The c2cpg frontend parses
+      the .cpp fixture; the stdlib namespace is unresolved so the match resolves via the call-site regex
+      callee `sprintf`. Over committed c2cpg exports (fixtures/cpp_sink_gold/), the VULNERABLE export
+      (sprintf(...)) FIRES reachable_dangerous_sink; the SAFE export (snprintf(...)) stays SILENT.
+      Falsify: remove the entry -> the vulnerable export goes SILENT. Fail-closed (pytest.fail) until
+      capture.sh ran.
+    pass_when: "pytest exit 0 (cpp dangerous-fn vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-KT-REUSE
+    selector: 'tests/test_catalog_kotlin_reuse_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 Kotlin sink-catalog REUSE: the EXISTING Java weak-crypto entry
+      (java.security.MessageDigest.getInstance, _message_digest_is_safe) generalizes to Kotlin with ZERO
+      new data — Kotlin runs on the JVM so kotlin2cpg resolves MessageDigest.getInstance("MD5") to the same
+      method_full_name the Java entry carries. Over committed kotlin2cpg exports (fixtures/kotlin_reuse_gold/),
+      the VULNERABLE export (getInstance("MD5")) FIRES reachable_dangerous_sink; the SAFE export
+      (getInstance("SHA-256")) stays SILENT. VERIFICATION unit — no Kotlin-specific catalog entry. Falsify:
+      remove the reused java.security.MessageDigest.getInstance entry -> the Kotlin MD5 export goes SILENT.
+      Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (kotlin reuse of Java entry: vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-TS-REUSE
+    selector: 'tests/test_catalog_typescript_reuse_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 TypeScript sink-catalog REUSE: the EXISTING JavaScript weak-crypto entry (crypto.createHash,
+      _message_digest_is_safe) generalizes to TypeScript with ZERO new data — TS is captured by the shared
+      jssrc2cpg frontend and resolves crypto.createHash('md5') to the same bare crypto.createHash the JS entry
+      carries. Over committed jssrc2cpg exports of .ts sources (fixtures/typescript_reuse_gold/), the
+      VULNERABLE export (createHash('md5')) FIRES reachable_dangerous_sink; the SAFE export
+      (createHash('sha256')) stays SILENT. VERIFICATION unit — no TS-specific catalog entry. Falsify: remove
+      the reused crypto.createHash entry -> the TS MD5 export goes SILENT. Fail-closed (pytest.fail) until
+      capture.sh ran.
+    pass_when: "pytest exit 0 (typescript reuse of JS entry: vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-PY-TAINT
+    selector: 'tests/test_catalog_python_taint_breadth_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-2 Python taint BREADTH: extends the cmdi narrow proof to two more taint classes purely by
+      adding data (dispatch/catalog_data/python_taint.py SINKS: cursor.execute dangerous_arg=1 for SQLi,
+      open dangerous_arg=1 for path traversal — open is a free fn so its first arg is ARGUMENT_INDEX 1).
+      Source request.get already present (single-level; the multi-level Flask chain is a known
+      collapse_flows gap, out of scope). Over committed pythonsrc2cpg exports
+      (fixtures/python_taint_breadth_gold/), each VULNERABLE export FIRES reachable_tainted_sink and each
+      SAFE export (constant in the dangerous arg) stays SILENT. Falsify: drop cursor.execute (or open) ->
+      the matching vulnerable export goes SILENT. Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (python sqli + path-traversal vulnerable FIRE, safe SILENT)"
+
+  - id: G-CATALOG-JS-TAINT
+    selector: 'tests/test_catalog_javascript_taint_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-3 JavaScript taint: the Java Tier-2 taint machinery works for JS by adding data
+      (dispatch/catalog_data/javascript_taint.py: SOURCES {req.get}, SINKS {child_process.exec
+      dangerous_arg=1} for command injection). NON-destructured require resolves the sink to
+      child_process:exec (candidate child_process.exec, specific); source req.get single-level (multi-level
+      req.query is the known collapse_flows gap, out of scope). Over committed jssrc2cpg exports
+      (fixtures/javascript_taint_gold/), the VULNERABLE export (tainted req.get('cmd') into exec) FIRES
+      reachable_tainted_sink; the SAFE export (constant command) stays SILENT. Falsify: drop
+      child_process.exec -> the vulnerable export goes SILENT. Fail-closed (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (javascript cmdi vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-RUBY-TAINT
+    selector: 'tests/test_catalog_ruby_taint_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-4 Ruby taint: the Java Tier-2 taint machinery works for Ruby by adding data
+      (dispatch/catalog_data/ruby_taint.py: SOURCES {__core.Kernel.gets}, SINKS {__core.Kernel.system
+      dangerous_arg=1} for command injection). rubysrc2cpg resolves Kernel builtins to __core.Kernel.*;
+      the SOURCE must key on the resolved mfn __core.Kernel.gets (NOT the bare regex callee gets). Source
+      single-level gets (stdin); realistic Rails params multi-level is the known collapse_flows gap, out of
+      scope. Over committed rubysrc2cpg exports (fixtures/ruby_taint_gold/), the VULNERABLE export (tainted
+      gets into system) FIRES reachable_tainted_sink; the SAFE export (constant command) stays SILENT.
+      Falsify: drop __core.Kernel.system -> the vulnerable export goes SILENT. Fail-closed (pytest.fail)
+      until capture.sh ran.
+    pass_when: "pytest exit 0 (ruby cmdi vulnerable FIRES, safe SILENT)"
+
+  - id: G-CATALOG-CS-TAINT
+    selector: 'tests/test_catalog_csharp_taint_e2e.py'
+    runs_without_db: true
+    covers: []
+    asserts: >
+      Phase-4 C# taint: the Java Tier-2 taint machinery works for C# by adding data
+      (dispatch/catalog_data/csharp_taint.py: SOURCES {System.Console.ReadLine}, SINKS {Process.Start
+      dangerous_arg=1} for command injection). csharpsrc2cpg fully resolves the source to
+      System.Console.ReadLine but leaves the sink namespace unresolved, so the SINK matches on the regex
+      callee Process.Start (NOT the FQN; taint_catalog is exact-match). Source single-level Console.ReadLine;
+      realistic ASP.NET Request.Query / param sources are the known collapse_flows / param-source gap, out
+      of scope. Over committed csharpsrc2cpg exports (fixtures/csharp_taint_gold/), the VULNERABLE export
+      (tainted Console.ReadLine into Process.Start) FIRES reachable_tainted_sink; the SAFE export (constant
+      command) stays SILENT. Falsify: drop Process.Start -> the vulnerable export goes SILENT. Fail-closed
+      (pytest.fail) until capture.sh ran.
+    pass_when: "pytest exit 0 (csharp cmdi vulnerable FIRES, safe SILENT)"
+
+  - id: G-PERSIST-FINDING-ROUNDTRIP-E2E
+    selector: 'tests/test_persist_findings_roundtrip_e2e.py'
+    runs_without_db: false
+    marker: neo4j
+    covers: []
+    asserts: >
+      Verdict Findings persist as first-class schema Finding NODES — the missing half of scan
+      persistence: today the correlated graph persists to sentry-system (graph_persist.persist_graph)
+      but the Findings computed over it do not, so a scan's conclusions were not durably
+      Cypher-queryable. graph_persist.persist_findings maps each in-memory driver.Finding to a schema
+      Finding node, written AS collector_user via the certified system_store.write_batch, deriving the
+      three props the dataclass lacks (uid = Doc 2 §5.3 synthesize_uid; commit_sha threaded from the
+      scan; reference_snapshot_id = the documented 'unpinned' sentinel for the non-reference verdicts).
+      Both-polarity: FIRE — the sqli_vulnerable captured CPG (1 reachable_tainted_sink) persists exactly
+      len(findings) Finding nodes AND a persisted node's finding_type/confidence/provenance round-trip
+      EQUAL the verdict output; SILENT — a different scan_id partition returns ZERO Finding nodes (a scan
+      S writes only scan_id=S, Doc 4 write contract 3). Idempotent MERGE on NODE KEY (scan_id, uid) so
+      re-persist never duplicates. Falsify: drop the Finding write -> FIRE count 0 != 1 -> RED. SCOPE:
+      the Finding NODE only; the Finding->evidence edge is a deferred §2 schema-extension decision (no
+      Finding->CpgCall relationship exists in schema.json).
+    pass_when: "pytest exit 0 (FIRE persists len(findings) Finding nodes, props round-trip equal; SILENT other scan_id -> 0)"
+  # --- The flagship dependency-CVE reachability verdict + its cross-service twin, wired LIVE ---
+
+  - id: G-FLAGSHIP-REACHABLE-VULN-DEP-E2E
+    selector: 'tests/test_flagship_reachable_vuln_dep_e2e.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG]
+    asserts: >
+      The flagship reachable_vulnerable_dependency fires LIVE (no-DB) over a captured PyYAML CPG +
+      an injected pinned reference: a reachable pyyaml@5.3.1 FIRES; the SAME reachable code at the
+      patched 6.0 stays SILENT (version is the discriminator, not a function catalog); a vulnerable
+      version whose code is unused stays SILENT. Falsify: unbind / drop EXPORTS_MODULE / drop the
+      reference match -> the FIRE arm goes RED.
+    pass_when: "pytest exit 0 (vuln-version-USED FIRES; patched-version and vuln-version-UNUSED SILENT)"
+
+  - id: G-XSERVICE-REACHABLE-VULN-DEP-E2E
+    selector: 'tests/test_xservice_reachable_vuln_dep_e2e.py'
+    runs_without_db: true
+    covers: [INV-REACH-POS, INV-REACH-NEG, INV-XSERVICE-CAP]
+    asserts: >
+      The cross-service twin fires LIVE (no-DB) only when a known-vulnerable dependency's sink is
+      reachable ACROSS a service boundary (a real CALLS_ENDPOINT/ROUTES_TO crossing) + vulnerable:
+      crossing+vuln FIRES (capped 'provisional'); channel-mismatch SILENT; patched-6.0 SILENT.
+      Falsify: unbind / drop the CALLS_ENDPOINT crossing -> the crossing arm goes RED.
+    pass_when: "pytest exit 0 (crossing+vuln FIRES; no-crossing and patched SILENT)"
+
+  - id: G-CANON-REFRESH-ROUNDTRIP-E2E
+    selector: 'tests/test_canon_refresh_roundtrip_e2e.py'
+    runs_without_db: false
+    marker: neo4j
+    covers: [INV-PART-REF]
+    asserts: >
+      A scan's OSV advisories refresh into sentry-reference under the per-scan snapshot
+      osv-<scan_id> AS reference_refresh_user (canon's only writer), both polarities over committed
+      osv-scanner captures (osv-scanner is a LIVE tool neutralized at gate time, like drive_joern).
+      FIRE: fixtures/osv_gold/vuln.json (pyyaml 5.3.1 -> PYSEC-2021-142) writes OsvVuln under the
+      snapshot, queried back present. SILENT: fixtures/osv_gold/safe.json (pyyaml 6.0.1 -> empty)
+      writes no OsvVuln. The query is pinned to the per-scan snapshot, proving isolation from the
+      1-CVE gold seed already in the DB. RED-falsified by skipping the write (FIRE went RED, SILENT
+      stayed green).
+    pass_when: "vuln capture writes >=1 OsvVuln under osv-<scan_id> AND safe capture writes 0"

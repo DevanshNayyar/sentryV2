@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN + falsified RED→GREEN; L0 is deterministic tool-facts (census/Syft/manifest, no phantoms, no graph/verdict write), provenance proven/declared per Doc23 §48, I1-conformant; tests/gate byte-identical to scaffolding (no builder tamper).

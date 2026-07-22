@@ -1,0 +1,2 @@
+ACCEPT
+Reuse confirmed: builder added ZERO data; kotlin2cpg resolves MessageDigest.getInstance to the reused Java entry — gate GREEN both polarities, RED-on-removal falsified, safe-silent non-vacuous, no protected path touched, the Wall holds.

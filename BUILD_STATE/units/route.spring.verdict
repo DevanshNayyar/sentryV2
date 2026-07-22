@@ -1,0 +1,2 @@
+ACCEPT
+Gate re-ran GREEN (3 passed) and falsified RED→GREEN (both polarities bit); pure detector matches I4/sibling interface (writes nothing); gate/helper/registry/schema unmodified, builder added only the collector — no weakening, no hardcoding.

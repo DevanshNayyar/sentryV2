@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed); I falsified both polarities RED→GREEN on router.py itself (route-all-to-one + phantom, no residue); I1/Seam-A/Wall hold; builder touched no gate/fixture/schema (clean vs adecb0b); track regression 27 passed.

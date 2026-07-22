@@ -1,0 +1,2 @@
+ACCEPT
+Gate GREEN (2 passed) + falsified RED→GREEN (reachability guard load-bearing); Seam A/B + Wall intact; gate & gate_registry unmodified, builder touched only dispatch/.

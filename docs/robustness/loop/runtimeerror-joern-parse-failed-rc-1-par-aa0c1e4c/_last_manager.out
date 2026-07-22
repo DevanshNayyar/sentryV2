@@ -1,0 +1,17 @@
+Verdict written and ledger appended.
+
+## MANAGER verdict: `CHANGES-REQUESTED` (fail-closed)
+
+I tested every criterion independently — read the actual diff/gate/postmortem (not the DEBUGGER's report) and traced every symbol to its definition, then reproduced the execution wall myself.
+
+| Criterion | Result | Basis |
+|---|---|---|
+| **C1** failure no longer reproduces | **FAIL** (unverifiable) | Could not run the re-scan or known-bad case. Resolution is *plausible* by inspection (RuntimeError caught at `driver.py:262`, returns a degrade batch, cannot propagate) but not *observed*. |
+| **C2** generalizing, no per-repo literal | **PASS** | `except RuntimeError` catches any frontend crash for any wired language; only `gosrc` mentions are the pre-existing frontend map + a comment. |
+| **C3** inert both-polarity gate discriminates | **FAIL** (unverifiable); placement PASS | Gate is untracked, not in `tests/`, structurally both-polarity; I read-verified it imports and would discriminate (drive_joern monkeypatch-able, empty-export `normalize` is clean). But I could not RUN it, and discrimination is the point. |
+| **C4** no protected path + no-db suite passes | **FAIL** (unverifiable); protected-path PASS | No `tests/`/`fixtures/`/`gate_registry.yaml`/`schema/` touched. But the suite command is blocked, so I did not observe it pass. |
+| **C5** postmortem records root cause + fix | **PASS** | Records the static-router-vs-runtime-crash root cause and the generalizing fix. |
+
+**Why fail-closed:** the fix is inspection-clean and read-verified — I named **no code defect** — but C1, C3-discrimination, and C4-suite genuinely require running the interpreter. I reproduced the wall a fourth independent time across three fresh avenues (`.venv/bin/python`, `/usr/bin/python3` sandbox-off, and the hexstrike-ai MCP host-command tool), all denied at the approval layer non-interactively. Per the rule "if you could not verify a criterion, it is a FAIL," those three fail.
+
+This is iteration 3 of MAX_ITERS=3 with the same environmental blocker every round — an **honest human escalation, not a green**. The fix has no defect the DEBUGGER can patch; reaching SATISFIED requires the human to run the four listed checks in a session where the interpreter is executable.

@@ -1,0 +1,2 @@
+ACCEPT
+G-ADAPTER-POLARITY GREEN 3/3; falsified RED→GREEN twice (known-safe fixture hop + real adapter code); I3 canonical 7-label shape + live schema guard confirmed; no protected-path tamper, nothing weakened.

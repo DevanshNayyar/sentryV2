@@ -1,0 +1,5 @@
+# Sentry v2 scan service — web transport only (kept OUT of the top-level requirements.txt so the
+# gate/collector deps stay minimal; install these only to run the service).
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9   # multipart file uploads for POST /scan
